@@ -54,6 +54,29 @@ test('inactivity and restricted visibility preserve previously earned hardware',
   assert.equal(saved.commits, 9000); assert.equal(saved.reviews, 300); assert.equal(saved.currentStreak, undefined);
   assert.equal(calculateOrbitState(saved).satelliteCount, calculateOrbitState(previous).satelliteCount);
 });
+test('private contributions count like commits, once, whatever becomes of the repositories', () => {
+  assert.equal(calculateOrbitState({ ...zero, commits: 20, privateContributions: 480 }).score, 500);
+  const saved = { ...zero, commits: 100, pullRequests: 10, privateContributions: 400 };
+  const next = (activity: Partial<GitHubActivity>) => {
+    const { commits, pullRequests, privateContributions } = retainProgress({ ...zero, ...activity }, saved);
+    return [commits, pullRequests, privateContributions];
+  };
+  assert.deepEqual(next({ commits: 130, pullRequests: 10, privateContributions: 450 }), [130, 10, 450], 'more work');
+  assert.deepEqual(next({ commits: 300, pullRequests: 20, privateContributions: 190 }), [300, 20, 190], 'repository made public');
+  assert.deepEqual(next({ commits: 0, pullRequests: 0, privateContributions: 510 }), [100, 10, 400], 'repository made private');
+  assert.deepEqual(next({ commits: 100, pullRequests: 10 }), [100, 10, 400], 'private contributions hidden again');
+  // Progress saved before private contributions were counted.
+  assert.equal(retainProgress({ ...zero, commits: 100, privateContributions: 50 }, { ...zero, commits: 100 }).privateContributions, 50);
+});
+test('no sequence of visibility changes removes points', () => {
+  let state = 11, saved: GitHubActivity = zero, best = 0;
+  const random = (limit: number) => (state = state * 16807 % 2147483647) % limit;
+  for (let i = 0; i < 3000; i++) {
+    saved = retainProgress({ ...zero, commits: random(900), pullRequests: random(90), reviews: random(90), privateContributions: random(900) }, saved);
+    const { score } = calculateOrbitState(saved);
+    assert.ok(score >= best, `${score} < ${best}`); best = score;
+  }
+});
 test('bad fixture metrics are rejected instead of generating malformed SVG', () => {
   for (const n of [-1, NaN, Infinity, '12', null])
     assert.throws(() => normalizeActivity({ ...zero, commits: n }));

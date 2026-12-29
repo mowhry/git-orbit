@@ -2,7 +2,7 @@ import type { GitHubActivity, OrbitState } from '../types.js';
 import { normalizeActivity } from '../github/activity.js';
 
 export interface ProgressionConfig {
-  weights: { commits: number; pullRequests: number; reviews: number };
+  weights: { commits: number; pullRequests: number; reviews: number; privateContributions?: number };
   satelliteThresholds: readonly number[];
   maxSatellites: number;
   satellitesPerOrbit: number;
@@ -15,7 +15,7 @@ export interface ProgressionConfig {
 }
 
 export const DEFAULT_CONFIG: ProgressionConfig = {
-  weights: { commits: 1, pullRequests: 5, reviews: 3 },
+  weights: { commits: 1, pullRequests: 5, reviews: 3, privateContributions: 1 },
   satelliteThresholds: [0, 50, 150, 300, 500, 750, 1000, 1350, 1800, 2400,
     3100, 4000, 5100, 6400, 8000, 10000, 12500, 15500, 19000, 23000, 28000],
   maxSatellites: 21, satellitesPerOrbit: 6, maxOrbits: 4,
@@ -54,7 +54,9 @@ export function calculateOrbitState(input: GitHubActivity, config = DEFAULT_CONF
   // Stars enrich the sky; they NEVER buy satellites, even for very popular accounts.
   const score = Math.min(Number.MAX_SAFE_INTEGER,
     activity.commits * config.weights.commits + activity.pullRequests * config.weights.pullRequests
-    + activity.reviews * config.weights.reviews);
+    + activity.reviews * config.weights.reviews
+    // GitHub does not say what they are, so they count like commits.
+    + (activity.privateContributions ?? 0) * (config.weights.privateContributions ?? 0));
   const satelliteCount = Math.min(config.maxSatellites, 1 + level(score, config.satelliteThresholds));
   return {
     score, satelliteCount,

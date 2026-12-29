@@ -53,8 +53,7 @@ Each preset is a complete style. Remember the name of the one you like.
 Two more: `classic` is the original Earth with its CubeSats, on a transparent background,
 and `random` draws a look from your username. It is yours, and it stays the same every day.
 
-*Previews use sample activity. Yours starts with the satellites you have earned. Work in
-private repositories is not counted.*
+*Previews use sample activity. Yours starts with the satellites you have earned.*
 
 ## 2. Add it to your profile
 
@@ -306,6 +305,7 @@ Satellites unlock gradually, and every kind of spacecraft evolves through four l
 | Commits | Main source of growth: 1 point per commit |
 | Pull requests | 5 points each, plus more advanced satellite designs |
 | Code reviews | 3 points each, plus brief communication signals |
+| Private contributions | 1 point each, if [your profile shows them](#help) |
 | Stars received | A richer star field, without adding satellites |
 | Current streak | Brighter LEDs, radio signals, and slightly faster movement |
 
@@ -320,8 +320,14 @@ Quiet periods never remove the satellites you have earned.
 - **My change is not visible.** GitHub caches images. Wait a few minutes, then reload.
 - **My custom colour is ignored.** Put it in quotes. Without them, YAML reads `#ff8800` as
   a comment.
-- **I have fewer satellites than I expected.** Only commits, pull requests, and reviews in
-  public repositories count. GitHub does not show your private work to the workflow.
+- **I have fewer satellites than I expected.** Private work only counts if your profile shows
+  it. On your profile, above the contribution calendar, open **Contribution settings** and
+  turn on **[Private contributions](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements)**.
+  GitHub then shares a total, never the repositories, and the next run counts it.
+- **I want to stop showing my private total.** It is saved in the public
+  `output/.orbit-state/` folder and stays there, with its satellites, if you hide private
+  contributions again. To remove it, turn the setting off, then set `privateContributions`
+  to `0` in the file. Your Git history still contains the old number.
 - **Can an organization use it?** Not yet: only personal accounts are supported.
 - **I prefer a still image.** Use `output/orbit-static.svg`. Animations also stop for
   visitors who asked their system for reduced motion.
@@ -448,8 +454,9 @@ been checked in Chromium and Firefox, and respect `prefers-reduced-motion`.
 
 Activity is collected through GitHub GraphQL, year by year from account creation.
 Commit, pull request, and review counts follow GitHub's contribution rules. Stars
-are collected from public repositories owned by the account. Private contributions
-depend on the permissions of the token; the default one cannot read them. Organization accounts are not
+are collected from public repositories owned by the account. Private work
+counts through the total that GitHub shares when the user shows private contributions on
+their profile. Organization accounts are not
 currently supported.
 
 Activity is cached for 30 minutes. Temporary API failures and rate limits fall

@@ -65,10 +65,19 @@ and reviews are the contributions counted by GitHub, not every Git object on eve
 branch. Collection paginates through owned public repositories to count their stars.
 Missing activity is never invented.
 
+Private work is counted through `restrictedContributionsCount`, a total that GitHub only
+shares when the user shows private contributions on their profile. It does not say what the
+contributions are, so each is worth one point, like a commit (`privateContributions` in the
+weights). The total is saved with the other metrics in the public state file.
+It stays there if the user hides private contributions later; to remove it, turn the setting
+off, then set `privateContributions` to `0` in that file. Otherwise the satellites stay, and
+new work adds to the score once it makes up for the hidden total.
+
 The disk cache lasts 30 minutes; `--cache PATH` sets its location. Simultaneous requests
 for the same account are grouped. During an outage or when an API limit is reached, the
-last snapshot remains usable. Cumulative maximums for commits, pull requests, and reviews
-preserve earned hardware if data visibility changes. Stars and the streak remain current
+last snapshot remains usable. Cumulative maximums for commits, pull requests, reviews, and
+the overall total preserve earned hardware if data visibility changes, without counting
+work twice when a repository becomes public or private. Stars and the streak remain current
 signals.
 
 The action stores the cache in `output/.orbit-state/` to keep it in Git. Metrics are

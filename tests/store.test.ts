@@ -8,7 +8,7 @@ import { GitHubError } from '../src/github/client.js';
 import type { ActivitySnapshot } from '../src/types.js';
 
 const snapshot: ActivitySnapshot = { version: 1, username: 'mowhry', fetchedAt: '2026-11-01T10:00:00Z',
-  activity: { commits: 1000, pullRequests: 30, reviews: 40, starsReceived: 20, accountAgeDays: 900, currentStreak: 7 } };
+  activity: { commits: 1000, pullRequests: 30, reviews: 40, privateContributions: 0, starsReceived: 20, accountAgeDays: 900, currentStreak: 7 } };
 function memory(initial?: ActivitySnapshot): SnapshotStore {
   let value = initial;
   return { read: async () => value, write: async v => { value = v; } };

@@ -1,5 +1,5 @@
 {
-  "weights": { "commits": 1, "pullRequests": 5, "reviews": 3 },
+  "weights": { "commits": 1, "pullRequests": 5, "reviews": 3, "privateContributions": 1 },
   "satelliteThresholds": [0, 50, 150, 300, 500, 750, 1000, 1350, 1800, 2400, 3100, 4000, 5100, 6400, 8000, 10000, 12500, 15500, 19000, 23000, 28000],
   "maxSatellites": 21,
   "satellitesPerOrbit": 6,
