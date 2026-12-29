@@ -1,6 +1,6 @@
-# Contribuer à Git Orbit
+# Contributing to Git Orbit
 
-Node.js 22 ou supérieur et npm sont nécessaires.
+You need Node.js 22 or later and npm.
 
 ```sh
 npm ci
@@ -8,47 +8,63 @@ npm test
 npm run demo
 ```
 
-Les tests utilisent des réponses GitHub simulées : aucun jeton ni compte externe
-n'est requis. Pour essayer la collecte réelle, définis `GITHUB_TOKEN` puis lance
-`npm run generate -- TON-PSEUDO --output orbit.svg`.
+Tests use mocked GitHub responses: no token or external account is required. To try
+real data collection, set `GITHUB_TOKEN`, then run
+`npm run generate -- YOUR-USERNAME --output orbit.svg`.
 
-## Modifier le rendu
+## Changing the rendering
 
-Le pipeline reste séparé : collecte → métriques normalisées → progression → scène
-SVG. Garde les couleurs limitées, les pixels nets et les images lisibles à 800 × 400.
-N'ajoute pas de compteurs ni de panneaux de statistiques dans les constellations.
+The pipeline stays separated: collection → normalized metrics → progression → SVG
+scene. Keep colours limited, pixels crisp, and images readable at 800 × 400. Do not add
+counters or statistics panels to constellations.
 
-Le rendu doit être déterministe. Toute variation utilise la graine du pseudo,
-jamais `Math.random()`. Les étoiles ne créent pas de satellites, l'inactivité ne
-retire pas de matériel acquis, et le plafond reste à 21 satellites.
+Rendering must be deterministic. Every variation uses the username as its seed, never
+`Math.random()`. Stars do not create satellites, inactivity does not remove earned
+hardware, and the cap stays at 21 satellites.
 
-Les dessins source sont définis dans `scripts/build-assets.mjs`. Après une
-modification des assets :
+Source drawings live in `scripts/art/`, one file per body or spacecraft:
+
+- **Body** (`bodies/`): exports `label`, `width`, `height`, `frameCount`, `duration`, and
+  `frame(index)`, which returns a grid of colours. The animation must loop, `frame(0)`
+  is the still image, and the PNG strip stays under 40 kB and within 6912 px.
+- **Spacecraft** (`satellites/`): exports `led` and `draw(tier, r)` for the four levels,
+  on a 34 × 24 grid. Use only the `HULL` colours from `palette.mjs`: liveries replace
+  them at render time. Add `directional = true` if the craft has a front, drawn facing
+  right: it turns around when it travels left.
+
+Then add the name to `scripts/build-assets.mjs`. It appears in the help, validation,
+tests, and gallery. The README is updated by hand, and a test checks that it lists every
+value. Do not use `Math.pow` or `Math.exp` in a drawing: their results can vary between
+Node versions.
+
+Liveries are in `src/renderer/liveries.ts`, backgrounds in `themes.ts`, skies in
+`sky.ts`, and presets in `src/style.ts`. The look without any option is the project's
+identity: it must stay byte-identical.
+
+After changing assets:
 
 ```sh
 npm run assets
 npm run demo
 npm test
-npm run verify:generated # après avoir commité les fichiers générés
+npm run verify:generated # after committing the generated files
 ```
 
-Inclus les SVG, le PNG de rotation, `src/renderer/assets.generated.ts` et les
-exemples régénérés dans le même commit. Compare la galerie sur fond clair et
-sombre. Pour une animation, vérifie aussi le mode statique et la réduction des
-mouvements dans le navigateur. Les instantanés des tests sont les SVG statiques
-de `examples/constellations/`.
+Include the SVGs, the animation PNGs, `src/renderer/assets.generated.ts`, and the
+regenerated examples in the same commit. Compare the gallery on light and dark
+backgrounds. For an animation, also check static mode and reduced motion in the browser.
+The test snapshots are the static SVGs in `examples/constellations/`.
 
-## Proposer un changement
+## Proposing a change
 
-Ouvre une issue avec le comportement attendu, le comportement observé et, si
-possible, une fixture minimale sans données privées. Pour une pull request,
-décris le résultat visible et les vérifications effectuées. Une dépendance
-supplémentaire doit répondre à un besoin concret.
+Open an issue with the expected behaviour, the observed behaviour, and, if possible, a
+minimal fixture without private data. For a pull request, describe the visible result
+and the checks you ran. Any additional dependency must meet a concrete need.
 
-La CI vérifie les tests et la reproductibilité des assets. Les fichiers de
-`output/` sont produits par le workflow du propriétaire du dépôt ; les scènes
-de démonstration vivent dans `examples/constellations/`.
+CI checks the tests and the reproducibility of assets. The files in `output/` are
+produced by the repository owner's workflow; demo scenes live in
+`examples/constellations/`, `examples/presets/`, and `examples/styles/`.
 
-La compression PNG utilise `fflate`, verrouillé dans `package-lock.json` : les
-compressions natives de Node peuvent différer entre zlib et zlib-ng. Cette
-dépendance sert uniquement à fabriquer les assets, pas à exécuter le moteur.
+PNG compression uses `fflate`, pinned in `package-lock.json`: Node's native compression
+can differ between zlib and zlib-ng. This dependency is only used to build the assets,
+not to run the engine.

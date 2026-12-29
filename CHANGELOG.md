@@ -1,12 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- Choose the central body: Earth, Moon, Mars, Jupiter, Saturn, an ice giant, a lava
+  world, an alien world, a star, a black hole, a wormhole, or a pulsar, all animated.
+- Eight kinds of spacecraft with four levels each, eight liveries, any hex colour, and
+  mixed fleets.
+- Four new backgrounds, three skies, and dashed, solid, or hidden orbits.
+- Eight presets, plus `random` for a look drawn from the username.
+- Rewritten README: pick a look from pictures, install in three steps, browse the
+  catalogue. The profile workflow redraws the image as soon as its style changes.
+- Style options are available in the CLI, the GitHub Action, and the HTTP endpoint.
+  Without any option, the output is unchanged.
+- All documentation is now in English.
+
 ## 0.1.0 — 2026-11-01
 
-- Constellations déterministes en pixel art, exportées en SVG statique ou animé.
-- Terre en rotation, quatre plans orbitaux inclinés et quatre modèles de CubeSat.
-- Progression configurable, plafonnée à 21 satellites ; étapes de démonstration
-  à 1, 8, 14 et 21 satellites.
-- Étoiles, communications et activité temporaire liées aux métriques GitHub.
-- Collecte de l'historique cumulé, cache persistant et repli en cas de panne API.
-- CLI locale, endpoint HTTP et action composite sans dépendance d'exécution.
-- Génération quotidienne et instructions d'intégration à un README de profil.
+- Deterministic pixel-art constellations, exported as static or animated SVGs.
+- Rotating Earth, four inclined orbital planes, and four CubeSat designs.
+- Configurable progression, capped at 21 satellites, with demo stages at 1, 8, 14, and
+  21 satellites.
+- Stars, communications, and temporary activity tied to GitHub metrics.
+- Cumulative history collection, persistent cache, and fallback during API outages.
+- Local CLI, HTTP endpoint, and composite action without runtime dependencies.
+- Daily generation and instructions for embedding in a profile README.

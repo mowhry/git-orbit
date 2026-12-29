@@ -32,6 +32,10 @@ test('image endpoint serves SVG, themes, static output, ETags and valid error im
     const bad = await fetch(`${base}/api/orbit?username=../bad`);
     assert.equal(bad.headers.get('x-orbit-error'), 'invalid_request');
     assert.equal((await fetch(`${base}/api/orbit`, { method: 'POST' })).status, 405);
+    const styled = await fetch(`${base}/api/demo?username=mowhry&body=black-hole&colors=%23ff8800&animation=false`);
+    assert.match(await styled.text(), /A pixel-art black hole[^]*fill="#ff8800"/);
+    const typo = await fetch(`${base}/api/demo?username=mowhry&body=marz`);
+    assert.equal(typo.headers.get('x-orbit-error'), 'invalid_request');
     const head = await fetch(`${base}/api/demo?username=mowhry`, { method: 'HEAD' });
     assert.equal(await head.text(), '');
   } finally { await new Promise<void>(resolve => server.close(() => resolve())); }

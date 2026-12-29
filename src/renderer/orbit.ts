@@ -48,11 +48,43 @@ export function createSatellites(username: string, state: OrbitState): Satellite
   });
 }
 
-export function orbitPath(index: number): string {
-  const points = new Set<string>();
-  for (let i = 0; i < 360; i += 2) {
-    const { x, y } = position(index, i * Math.PI / 180);
-    points.add(`M${x} ${y}h1v1h-1z`);
+export const ORBIT_STYLES = ['dots', 'dashes', 'line', 'none'] as const;
+export type OrbitStyle = typeof ORBIT_STYLES[number];
+
+/** Every pixel the orbit crosses, in order, without the extra corner of stair steps. */
+function trace(index: number): { x: number; y: number }[] {
+  const pixels: { x: number; y: number }[] = [];
+  for (let i = 0; i < 2880; i++) {
+    const { x, y } = position(index, i * TAU / 2880), last = pixels.at(-1);
+    if (last?.x === x && last.y === y) continue;
+    const corner = pixels.at(-2);
+    if (corner && Math.abs(corner.x - x) === 1 && Math.abs(corner.y - y) === 1) pixels.pop();
+    pixels.push({ x, y });
   }
-  return `<path d="${[...points].join('')}" fill="currentColor" opacity=".2"/>`;
+  return pixels;
+}
+
+export function orbitPath(index: number, style: OrbitStyle = 'dots'): string {
+  if (style === 'none') return '';
+  if (style === 'dots') {
+    const points = new Set<string>();
+    for (let i = 0; i < 360; i += 2) {
+      const { x, y } = position(index, i * Math.PI / 180);
+      points.add(`M${x} ${y}h1v1h-1z`);
+    }
+    return `<path d="${[...points].join('')}" fill="currentColor" opacity=".2"/>`;
+  }
+  const rows = new Map<number, Set<number>>();
+  trace(index).forEach(({ x, y }, i) => {
+    if (style === 'dashes' && i % 9 >= 5) return;
+    rows.set(y, (rows.get(y) ?? new Set()).add(x));
+  });
+  let d = '';
+  for (const [y, columns] of rows) for (const x of columns) {
+    if (columns.has(x - 1)) continue;
+    let end = x + 1;
+    while (columns.has(end)) end++;
+    d += `M${x} ${y}h${end - x}v1h-${end - x}z`;
+  }
+  return `<path d="${d}" fill="currentColor" opacity="${style === 'line' ? '.22' : '.32'}"/>`;
 }

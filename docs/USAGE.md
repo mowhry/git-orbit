@@ -1,8 +1,8 @@
-# Utilisation avancée
+# Advanced usage
 
 ## CLI
 
-Après `npm ci && npm run build` :
+After `npm ci && npm run build`:
 
 ```sh
 node dist/src/cli.js mowhry --demo > orbit.svg
@@ -12,14 +12,40 @@ node dist/src/cli.js mowhry --refresh --output orbit.svg
 node dist/src/cli.js --help
 ```
 
-Sans `--demo` ni `--fixture`, définis `GITHUB_TOKEN` ou `GH_TOKEN` dans ton
-environnement. Pour utiliser directement `git-orbit mowhry > orbit.svg`, lance
-`npm link` après la compilation. Le paquet n'est pas publié sur npm.
+Without `--demo` or `--fixture`, set `GITHUB_TOKEN` or `GH_TOKEN` in your environment. To
+use `git-orbit mowhry > orbit.svg` directly, run `npm link` after building. The package
+is not published on npm.
 
-Le SVG est la seule sortie sur stdout ; les diagnostics vont sur stderr. Une
-erreur GitHub produit un SVG « No signal » sur stdout et un code de sortie non
-nul. Avec `--output`, une erreur préserve le fichier existant. Les fixtures
-acceptent des métriques normalisées ou un instantané enregistré par le cache.
+The SVG is the only output on stdout; diagnostics go to stderr. A GitHub error produces a
+"No signal" SVG on stdout and a nonzero exit code. With `--output`, an error preserves
+the existing file. Fixtures accept normalized metrics or a snapshot saved by the cache.
+
+## Style
+
+```sh
+node dist/src/cli.js mowhry --demo --preset interstellar -o orbit.svg
+node dist/src/cli.js mowhry --demo --body saturn --satellites ufo --colors ff8800 -o orbit.svg
+node dist/src/cli.js mowhry --demo --preset random -o orbit.svg
+```
+
+| Option | Effect |
+| --- | --- |
+| `--preset` | A complete ready-made look; the other options win over it |
+| `--theme` | Image background |
+| `--body` | Central body: planets, star, black hole, wormhole, pulsar |
+| `--satellites` | Kind of spacecraft, or `mixed` for a varied fleet |
+| `--colors` | Spacecraft livery, `mixed`, or a hex colour |
+| `--orbits` | Orbit lines, `none` to hide them |
+| `--sky` | Scenery behind the stars |
+
+`--help` lists every value, and `examples/styles/index.html` shows them. `random` draws a
+value from the username: the result is personal and does not change from one run to the
+next. Style has no effect on progression.
+
+The same names are used as GitHub Action inputs and HTTP endpoint parameters. A colour
+can be written with or without `#`. In YAML, always keep the quotes (`colors: 'ff8800'`
+or `colors: '#ff8800'`): without them, `#` starts a comment and the colour is ignored. In
+a URL, encode `#` as `%23`.
 
 ## Progression
 
@@ -27,67 +53,67 @@ acceptent des métriques normalisées ou un instantané enregistré par le cache
 node dist/src/cli.js mowhry --demo --config examples/progression.json -o orbit.svg
 ```
 
-Les poids, seuils, niveaux de satellite et effets sont configurables dans
-[`examples/progression.json`](../examples/progression.json). Le score exclut les
-étoiles. Le plafond de lisibilité est de 21 satellites répartis sur quatre plans
-orbitaux, avec au plus six satellites par plan.
+Weights, thresholds, satellite levels, and effects can be configured in
+[`examples/progression.json`](../examples/progression.json). Stars are excluded from the
+score. For readability, the cap is 21 satellites across four orbital planes, with at most
+six satellites per plane.
 
-## Collecte et cache
+## Collection and cache
 
-GraphQL est interrogé année par année, avec des fenêtres sans chevauchement. Les
-commits, PR et reviews sont les contributions comptées par GitHub, pas tous les
-objets Git de toutes les branches. La collecte pagine les dépôts publics possédés
-pour compter leurs étoiles. Aucune activité manquante n'est inventée.
+GraphQL is queried year by year, with non-overlapping windows. Commits, pull requests,
+and reviews are the contributions counted by GitHub, not every Git object on every
+branch. Collection paginates through owned public repositories to count their stars.
+Missing activity is never invented.
 
-Le cache disque dure 30 minutes ; `--cache CHEMIN` choisit son emplacement. Les
-requêtes simultanées pour le même compte sont regroupées. En cas de panne ou de
-limite API, le dernier instantané reste utilisable. Les maxima cumulés des commits,
-PR et reviews conservent le matériel acquis si la visibilité des données change.
-Les étoiles et le streak restent des signaux actuels.
+The disk cache lasts 30 minutes; `--cache PATH` sets its location. Simultaneous requests
+for the same account are grouped. During an outage or when an API limit is reached, the
+last snapshot remains usable. Cumulative maximums for commits, pull requests, and reviews
+preserve earned hardware if data visibility changes. Stars and the streak remain current
+signals.
 
-L'action stocke le cache sous `output/.orbit-state/` pour le conserver dans Git.
-Les métriques sont agrégées et ne contiennent aucun jeton. Le cache local par
-défaut est `.cache/orbit/`, ignoré par Git.
+The action stores the cache in `output/.orbit-state/` to keep it in Git. Metrics are
+aggregated and contain no token. The default local cache is `.cache/orbit/`, ignored by
+Git.
 
-La structure des requêtes suit la [référence GraphQL GitHub](https://docs.github.com/en/graphql/reference/users#contributionscollection).
+The query structure follows the [GitHub GraphQL reference](https://docs.github.com/en/graphql/reference/users#contributionscollection).
 
-## Endpoint HTTP facultatif
+## Optional HTTP endpoint
 
 ```sh
 npm start
 ```
 
-- Démo sans jeton : `http://127.0.0.1:3000/api/demo?username=mowhry`
-- Activité réelle : `http://127.0.0.1:3000/api/orbit?username=mowhry`
-- Options : `&theme=dark&animation=false`
+- Demo without a token: `http://127.0.0.1:3000/api/demo?username=mowhry`
+- Real activity: `http://127.0.0.1:3000/api/orbit?username=mowhry`
+- Options: `&animation=false` and every style option, for example
+  `&body=black-hole&colors=ff8800`
 
-`HOST`, `PORT` et `ORBIT_CACHE_DIR` sont configurables. Pour utiliser un fichier
-local `.env`, copie [`.env.example`](../.env.example), renseigne-le et démarre :
+`HOST`, `PORT`, and `ORBIT_CACHE_DIR` are configurable. To use a local `.env` file, copy
+[`.env.example`](../.env.example), fill it in, and start the server:
 
 ```sh
 node --env-file=.env dist/src/server.js
 ```
 
-Le serveur écoute sur `127.0.0.1:3000` par défaut. L'adresse locale n'est pas
-accessible depuis GitHub ; le workflow quotidien permet d'utiliser les images
-sans héberger cet endpoint.
+The server listens on `127.0.0.1:3000` by default. The local address cannot be reached
+from GitHub; the daily workflow lets you use the images without hosting this endpoint.
 
-Une erreur d'image retourne un SVG valide avec HTTP 200, `Cache-Control: no-store`
-et un en-tête `X-Orbit-Error`. Les réponses réussies incluent un ETag et
-`X-Orbit-Source: live`, `cache`, `stale` ou `demo`.
+An image error returns a valid SVG with HTTP 200, `Cache-Control: no-store`, and an
+`X-Orbit-Error` header. Successful responses include an ETag and
+`X-Orbit-Source: live`, `cache`, `stale`, or `demo`.
 
-## En cas de problème
+## Troubleshooting
 
-- **Image absente après le push** : attends la première exécution réussie de
-  **Grow my constellation**, puis vérifie `output/orbit.svg` dans le dépôt.
-- **Image inaccessible depuis le profil** : le dépôt contenant l'image doit être
-  public ; un jeton d'accès privé ne doit pas être inséré dans l'URL du README.
-- **Commit automatique refusé** : vérifie `permissions: contents: write` et les
-  règles de protection de la branche.
-- **Action introuvable** : le workflow de profil référence
-  `mowhry/git-orbit@master`. Le dépôt source doit être accessible depuis ce workflow.
-- **Cache visuel ancien** : GitHub met en cache les images ; voir
-  [sa documentation Camo](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls).
-- **Erreur de reproductibilité** : utilise `npm ci`, puis `npm run assets` et
-  `npm run demo`, et enregistre les fichiers générés. Le compresseur JavaScript
-  verrouillé évite les différences entre les versions natives de zlib.
+- **Image missing after the push**: wait for the first successful run of
+  **Grow my constellation**, then check `output/orbit.svg` in the repository.
+- **Image unreachable from the profile**: the repository that contains the image must be
+  public; never put a private access token in the README URL.
+- **Automatic commit rejected**: check `permissions: contents: write` and the branch
+  protection rules.
+- **Action not found**: the profile workflow references `mowhry/git-orbit@master`. The
+  source repository must be accessible from that workflow.
+- **Outdated image**: GitHub caches images; see
+  [its Camo documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls).
+- **Reproducibility error**: use `npm ci`, then `npm run assets` and `npm run demo`, and
+  commit the generated files. The pinned JavaScript compressor avoids differences between
+  native zlib versions.

@@ -1,9 +1,9 @@
-## Changement
+## Change
 
-Décris le problème et le résultat obtenu.
+Describe the problem and the result.
 
 ## Validation
 
 - [ ] `npm test`
-- [ ] Exemples régénérés si le rendu change (`npm run demo`)
-- [ ] Aperçu clair/sombre vérifié si le rendu change
+- [ ] Examples regenerated if the rendering changes (`npm run demo`)
+- [ ] Light and dark previews checked if the rendering changes

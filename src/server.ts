@@ -6,7 +6,7 @@ import { renderError, renderScene } from './renderer/scene.js';
 import { validateUsername } from './github/activity.js';
 import { collectActivity, GitHubError } from './github/client.js';
 import { ActivityService, FileSnapshotStore } from './github/store.js';
-import type { Theme } from './types.js';
+import { resolveStyle, STYLE_KEYS, type StyleOptions } from './style.js';
 
 const demoActivity = { commits: 800, pullRequests: 50, reviews: 120, starsReceived: 75, accountAgeDays: 1800, currentStreak: 12 };
 
@@ -24,7 +24,7 @@ export function createOrbitServer(service = new ActivityService(collectActivity,
     }
     if (!['/api/orbit', '/api/demo'].includes(url.pathname)) {
       response.writeHead(url.pathname === '/' ? 200 : 404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      response.end('Git Orbit\n\n/api/orbit?username=octocat&theme=transparent&animation=true\n/api/demo?username=octocat (simulated activity)\n'); return;
+      response.end('Git Orbit\n\n/api/orbit?username=octocat&theme=transparent&animation=true\n/api/demo?username=octocat (simulated activity)\n\nStyle: &preset= &theme= &body= &satellites= &colors= &orbits= &sky=\n'); return;
     }
     let svg: string;
     let source = 'demo';
@@ -32,9 +32,9 @@ export function createOrbitServer(service = new ActivityService(collectActivity,
     let validRequest = false;
     try {
       const username = validateUsername(url.searchParams.get('username') ?? '');
-      const theme = url.searchParams.get('theme') ?? 'transparent';
+      const style: StyleOptions = Object.fromEntries(STYLE_KEYS.map(key => [key, url.searchParams.get(key) ?? undefined]));
       const animation = url.searchParams.get('animation') ?? 'true';
-      if (!['transparent', 'dark', 'light'].includes(theme)) throw new Error('Unknown theme');
+      resolveStyle(username, style);
       if (!['true', 'false'].includes(animation)) throw new Error('Unknown animation option');
       validRequest = true;
       let activity = demoActivity;
@@ -43,7 +43,7 @@ export function createOrbitServer(service = new ActivityService(collectActivity,
         activity = { ...result.snapshot.activity, currentStreak: result.snapshot.activity.currentStreak ?? 0 };
         source = result.source;
       }
-      svg = renderScene(username, calculateOrbitState(activity), { theme: theme as Theme, animation: animation === 'true' });
+      svg = renderScene(username, calculateOrbitState(activity), { ...style, animation: animation === 'true' });
     } catch (error) {
       errorCode = error instanceof GitHubError ? error.code : validRequest ? 'unavailable' : 'invalid_request';
       svg = renderError(errorCode === 'not_found' ? 'No signal — user not found'

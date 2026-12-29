@@ -1024,27 +1024,19 @@ Add:
 
 # 27. Customization
 
-Customization should remain deliberately limited.
-
-Possible parameters:
+A constellation should feel personal. Style is chosen on seven axes:
 
 ```text
-username
-theme
-animation
+preset  theme  body  satellites  colors  orbits  sky
 ```
 
-Maybe later:
+Rules that keep a recognizable visual identity:
 
-```text
-density
-earthStyle
-satelliteStyle
-```
-
-Do not create dozens of configuration options.
-
-The project should have a recognizable visual identity.
+- The default look is the original Earth with CubeSats, and it never changes.
+- Every choice is drawn by hand in the same pixel-art style, on the same grid.
+- Style never changes progression: the number, tier and position of satellites come
+  from activity alone.
+- Prefer a new value on an existing axis over a new option.
 
 ---
 
