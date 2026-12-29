@@ -62,11 +62,15 @@ export function fromHash(hash: string): { username: string; selection: Selection
   return { username: query.get('user') ?? '', selection };
 }
 
-/** The published workflow with its style block rewritten; everything else is left alone. */
-export function workflow(template: string, username: string, selection: Selection): string {
+/** The published workflow with its style block rewritten, and its trigger when the default
+ * branch has an unusual name; everything else is left alone. */
+export function workflow(template: string, username: string, selection: Selection, branch = 'main'): string {
   const block = /( *)# ---- Your style ----\n[^]*?(?=\n *- name:)/;
   if (!block.test(template)) throw new Error('The workflow template has no style block.');
-  return template.replace(block, (_, indent: string) => [
+  const trigger = 'branches: [main, master]';
+  if (!template.includes(trigger)) throw new Error('The workflow template has no push trigger.');
+  const triggered = branch === 'main' || branch === 'master' ? template : template.replace(trigger, () => `branches: [${JSON.stringify(branch)}]`);
+  return triggered.replace(block, (_, indent: string) => [
     '# ---- Your style ----',
     `# Change it here: ${STUDIO_URL}${toHash(username, selection)}`,
     `preset: ${selection.preset}`,
@@ -80,11 +84,29 @@ export function workflow(template: string, username: string, selection: Selectio
 
 export const profileUrl = (username: string): string => `https://github.com/${username}/${username}`;
 /** GitHub's own "new file" page, already filled in. Nothing is written until the user commits. */
-export const newFileUrl = (username: string, branch: string, content: string): string =>
-  `${profileUrl(username)}/new/${encodeURIComponent(branch)}?${new URLSearchParams({ filename: WORKFLOW_PATH, value: content })}`;
+export const newFileUrl = (username: string, branch: string, content: string, path = WORKFLOW_PATH): string =>
+  `${profileUrl(username)}/new/${encodeURIComponent(branch)}?${new URLSearchParams({ filename: path, value: content })}`;
 export const editFileUrl = (username: string, branch: string): string =>
   `${profileUrl(username)}/edit/${encodeURIComponent(branch)}/${WORKFLOW_PATH}`;
-export const editReadmeUrl = (username: string, branch: string): string =>
-  `${profileUrl(username)}/edit/${encodeURIComponent(branch)}/README.md`;
+export const editReadmeUrl = (username: string, branch: string, path = 'README.md'): string =>
+  `${profileUrl(username)}/edit/${encodeURIComponent(branch)}/${encodeURIComponent(path)}`;
+export const newReadmeUrl = (username: string, branch: string): string =>
+  newFileUrl(username, branch, `${README_LINE}\n`, 'README.md');
+export const actionsUrl = (username: string): string => `${profileUrl(username)}/actions`;
 export const newRepositoryUrl = (username: string): string =>
   `https://github.com/new?${new URLSearchParams({ name: username, visibility: 'public' })}`;
+
+const luminance = (channels: number[]): number => channels
+  .map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+  .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index]!, 0);
+export const contrast = (a: string, b: string): number => {
+  const [dark, light] = [a, b].map(hex => luminance(hex.match(/[0-9a-f]{2}/gi)!.map(pair => parseInt(pair, 16)))).sort((x, y) => x - y);
+  return (light! + .05) / (dark! + .05);
+};
+/** The page borrows its accent from the fleet; very dark colours are lightened until text is readable. */
+export function readable(hex: string, background: string): string {
+  let color = hex;
+  while (contrast(color, background) < 4.5)
+    color = `#${color.match(/[0-9a-f]{2}/gi)!.map(pair => Math.min(255, parseInt(pair, 16) + 8).toString(16).padStart(2, '0')).join('')}`;
+  return color;
+}

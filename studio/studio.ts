@@ -4,11 +4,11 @@ import { BODIES, SATELLITES } from '../src/renderer/assets.generated.js';
 import { livery, recolor } from '../src/renderer/liveries.js';
 import { renderScene } from '../src/renderer/scene.js';
 import { STYLE_CHOICES } from '../src/style.js';
-import { choose, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newRepositoryUrl, OPTIONS, PRESET_NAMES, README_LINE,
-  STAGES, STUDIO_URL, surprise, toHash, workflow, WORKFLOW_PATH, type Option, type Preset, type Selection, type Stage } from './model.js';
+import { actionsUrl, choose, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, newRepositoryUrl, OPTIONS,
+  PRESET_NAMES, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, WORKFLOW_PATH, type Option, type Preset, type Selection, type Stage } from './model.js';
 
 /** What GitHub says about the profile repository. "unknown" also covers rate limits and outages. */
-type Profile = { state: 'none' | 'checking' | 'missing' | 'unknown' } | { state: 'ready'; branch: string; installed: boolean };
+type Profile = { state: 'none' | 'checking' | 'missing' | 'unknown' } | { state: 'ready'; branch: string; installed: boolean; readme: string | undefined };
 
 const TITLES: Record<Option, [title: string, hint: string]> = {
   body: ['Planet', 'What your satellites orbit.'],
@@ -28,7 +28,9 @@ const label = (value: string): string => LABELS[value] ?? (value[0]!.toUpperCase
 let { username, selection } = fromHash(location.hash);
 let stage: Stage = 'active';
 let profile: Profile = { state: 'none' };
-let template = '';
+let template = '', templateFailed = false;
+/** The look whose workflow was committed during this visit. */
+let added = '';
 let custom = '#ff8800';
 
 /** The name that seeds the scene: the typed one as soon as it is valid. */
@@ -91,7 +93,7 @@ function group(name: string, title: string, hint: string, choices: HTMLElement[]
 
 function build(): void {
   const form = $('options');
-  form.append(group('preset', 'Start from a look', 'Then change anything you like.',
+  form.append(group('preset', 'Start from a look', 'Then change anything you like. Click it again to undo your changes.',
     PRESET_NAMES.map(name => choice('preset', name, label(name), element('span', { className: 'art scene' })))));
   for (const option of OPTIONS) {
     const values = STYLE_CHOICES[option].filter(value => value !== 'random');
@@ -145,7 +147,7 @@ function drawChoices(): void {
     }
   }
   const accent = livery(style.colors === 'mixed' ? 'classic' : style.colors).panel[0];
-  document.documentElement.style.setProperty('--accent', accent);
+  document.documentElement.style.setProperty('--accent', readable(accent, '#0e1526'));
 }
 
 function step(title: string, detail: string, ...actions: HTMLElement[]): HTMLLIElement {
@@ -164,28 +166,40 @@ function drawInstall(): void {
   $<HTMLInputElement>('username').setAttribute('aria-invalid', String(Boolean(username) && !name));
   steps.replaceChildren();
   if (!name) {
-    status.textContent = username ? 'That is not a valid GitHub username.' : 'Your install steps appear here. Nothing is sent to GitHub until you commit.';
+    status.textContent = username ? 'That is not a valid GitHub username.' : 'Your install steps appear here. Your name is only used to look up your public profile repository, and nothing changes on GitHub until you commit.';
     return;
   }
-  if (!template) { status.textContent = 'Loading the workflow…'; return; }
-  const branch = profile.state === 'ready' ? profile.branch : 'main';
-  const readme = step('Show it in your README', 'Copy this line, paste it where you want the image, and commit.',
-    element('code', {}, README_LINE), copy('Copy line', 'readme', 'secondary'), link('Open my README', editReadmeUrl(name, branch), 'secondary'));
+  if (!template) {
+    status.textContent = templateFailed ? 'The workflow could not be loaded. Reload the page to try again.' : 'Loading the workflow…';
+    return;
+  }
+  const branch = defaultBranch();
+  const wait = 'Wait until the run is green, about a minute.', run = link('See the run', actionsUrl(name), 'secondary');
+  const showIt = (title: string): HTMLLIElement => profile.state === 'ready' && !profile.readme
+    ? step(title, `${wait} Your repository has no README yet: GitHub opens a new one with the image in it. Commit it.`,
+      run, link('Create my README', newReadmeUrl(name, branch), 'secondary'))
+    : step(title, `${wait} Then copy this line, paste it where you want the image, and commit.`, element('code', {}, README_LINE),
+      run, copy('Copy line', 'readme', 'secondary'), link('Open my README', editReadmeUrl(name, branch, profile.state === 'ready' ? profile.readme : undefined), 'secondary'));
+  const readme = showIt('Show it in your README');
   const add = step('Add the workflow', 'GitHub opens with the file filled in. Choose “Commit changes” and it starts.',
-    link('Add to GitHub', newFileUrl(name, branch, workflow(template, name, selection))));
+    link('Add to GitHub', newFileUrl(name, branch, workflow(template, name, selection, branch))));
+  const create = (detail: string): HTMLLIElement => step('Create your profile repository', detail, link('Create repository', newRepositoryUrl(name)));
   switch (profile.state) {
     case 'checking': status.textContent = 'Looking for your profile repository…'; return;
     case 'missing':
       status.textContent = `There is no public repository named ${name}/${name} yet. GitHub shows its README on your profile.`;
-      steps.append(step('Create your profile repository', 'Keep it public and turn on “Add README”, then come back here.',
-        link('Create repository', newRepositoryUrl(name))));
+      steps.append(create('Keep it public and turn on “Add README”, then come back here.'));
       return;
     case 'ready':
-      if (profile.installed) {
-        status.textContent = 'You already have a constellation. Update it in two steps.';
+      if (profile.installed && added === toHash(username, selection)) {
+        status.textContent = 'Workflow added. One step left.';
+        steps.append(readme);
+      } else if (profile.installed) {
+        status.textContent = 'You already have a constellation. To give it the look on screen:';
         steps.append(step('Copy your new workflow', 'It contains the look on screen.', copy('Copy workflow', 'workflow')),
           step('Replace the file', 'Select everything in the editor, paste, and commit. The image is redrawn right away.',
-            link('Open the file on GitHub', editFileUrl(name, branch))));
+            link('Open the file on GitHub', editFileUrl(name, branch))),
+          showIt('Not on your profile yet?'));
       } else {
         status.textContent = 'Your profile repository is ready.';
         steps.append(add, readme);
@@ -193,14 +207,17 @@ function drawInstall(): void {
       return;
     default:
       status.textContent = `GitHub could not be checked. If ${WORKFLOW_PATH} already exists, copy the workflow and replace that file instead.`;
-      steps.append(add, readme);
+      steps.append(create(`Skip this if you already have ${name}/${name}. Keep it public and turn on “Add README”.`), add, readme);
   }
 }
 
 let preview = 0;
+let saving: ReturnType<typeof setTimeout> | undefined;
 function draw(): void {
   const style = current(selection), state = calculateOrbitState(STAGES[stage]);
-  history.replaceState(null, '', toHash(username, selection));
+  // Browsers limit how often the address may change, and dragging the colour picker draws many times a second.
+  clearTimeout(saving);
+  saving = setTimeout(() => history.replaceState(null, '', toHash(username, selection)), 200);
   drawChoices();
   drawInstall();
   cancelAnimationFrame(preview);
@@ -211,12 +228,14 @@ function draw(): void {
 
 let lookup: AbortController | undefined;
 let waiting: ReturnType<typeof setTimeout> | undefined;
-/** Two public, anonymous requests: they decide which steps to show. */
-function lookUp(delay: number): void {
+const defaultBranch = (): string => profile.state === 'ready' ? profile.branch : 'main';
+/** Three public, anonymous requests: they decide which steps to show. A recheck leaves the
+ * current steps in place, and the keyboard focus with them, unless something changed. */
+function lookUp(delay: number, recheck = false): void {
   lookup?.abort();
   clearTimeout(waiting);
   const name = owner(), request = lookup = new AbortController();
-  profile = { state: name ? 'checking' : 'none' };
+  if (!recheck) { profile = { state: name ? 'checking' : 'none' }; added = ''; }
   if (!name) return;
   const get = (path: string): Promise<Response> => fetch(`https://api.github.com/repos/${name}/${name}${path}`, { signal: request.signal });
   waiting = setTimeout(async () => {
@@ -226,11 +245,17 @@ function lookUp(delay: number): void {
       if (repository.status === 404) found = { state: 'missing' };
       else if (repository.ok) {
         const { default_branch: branch } = await repository.json() as { default_branch: string };
-        const file = await get(`/contents/${WORKFLOW_PATH}`);
-        if (file.ok || file.status === 404) found = { state: 'ready', branch, installed: file.ok };
+        // An empty repository answers 404 to both.
+        const [file, root] = await Promise.all([get(`/contents/${WORKFLOW_PATH}`), get('/contents/')]);
+        if ([file, root].every(({ ok, status }) => ok || status === 404)) {
+          const names = root.ok ? (await root.json() as { name: string }[]).map(entry => entry.name) : [];
+          found = { state: 'ready', branch, installed: file.ok, readme: names.find(entry => /^readme\.md$/i.test(entry)) };
+        }
       }
     } catch { /* offline or blocked: stay on "unknown" */ }
     if (request.signal.aborted) return;
+    if (recheck && (found.state === 'unknown' || JSON.stringify(found) === JSON.stringify(profile))) return;
+    if (recheck && found.state === 'ready' && found.installed && profile.state === 'ready' && !profile.installed) added = toHash(username, selection);
     profile = found;
     drawInstall();
   }, delay);
@@ -248,7 +273,7 @@ async function copyText(what: string): Promise<void> {
   if (what === 'workflow' && !template) { toast('The workflow is still loading'); return; }
   const [text, done] = what === 'readme' ? [README_LINE, 'Line copied']
     : what === 'link' ? [STUDIO_URL + toHash(username, selection), 'Link copied']
-      : [workflow(template, owner() ?? '', selection), 'Workflow copied'];
+      : [workflow(template, owner() ?? '', selection, defaultBranch()), 'Workflow copied'];
   try { await navigator.clipboard.writeText(text); toast(done); } catch {
     // Clipboard refused: show the text itself, already selected.
     const area = $<HTMLTextAreaElement>('manual-text');
@@ -258,6 +283,12 @@ async function copyText(what: string): Promise<void> {
   }
 }
 
+// On narrow screens the steps come after the choices, for the eye and the keyboard alike.
+const narrow = matchMedia('(max-width: 900px)');
+const place = (): void => { (narrow.matches ? document.querySelector('main')! : document.querySelector('.stage')!).append($('install')); };
+narrow.addEventListener('change', place);
+
+place();
 build();
 draw();
 lookUp(0);
@@ -285,14 +316,21 @@ $('username').addEventListener('input', event => {
 $('surprise').addEventListener('click', () => { selection = surprise(Math.random); draw(); });
 $('jump').addEventListener('click', () => { $('install').scrollIntoView(); $('username').focus({ preventScroll: true }); });
 document.addEventListener('click', event => {
+  // A radio that is already checked sends no "change": clicking the current look again restores it.
+  const input = event.target as HTMLInputElement;
+  if (input.name === 'preset' && input.value === selection.preset && Object.keys(selection.overrides).length) {
+    selection = { preset: selection.preset, overrides: {} };
+    draw();
+  }
   const what = (event.target as HTMLElement).closest<HTMLElement>('[data-copy]')?.dataset.copy;
   if (what) void copyText(what);
 });
 // Coming back from GitHub is the moment the repository or the file may have appeared.
 addEventListener('focus', () => {
-  if (profile.state === 'missing' || (profile.state === 'ready' && !profile.installed)) { lookUp(0); }
+  if (profile.state === 'missing' || profile.state === 'unknown' || (profile.state === 'ready' && !(profile.installed && profile.readme))) lookUp(0, true);
 });
 addEventListener('hashchange', () => {
+  clearTimeout(saving);
   ({ username, selection } = fromHash(location.hash));
   $<HTMLInputElement>('username').value = username;
   lookUp(0);
@@ -304,4 +342,4 @@ fetch('profile-workflow.yml').then(async response => {
   if (!response.ok) throw new Error(String(response.status));
   template = await response.text();
   drawInstall();
-}).catch(() => { $('status').textContent = 'The workflow could not be loaded. Reload the page to try again.'; });
+}).catch(() => { templateFailed = true; drawInstall(); });

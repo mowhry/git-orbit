@@ -28,8 +28,8 @@ if (process.argv.includes('--serve')) {
   const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.yml': 'text/plain' };
   const port = Number(process.env.PORT ?? 4000);
   createServer(async (request, response) => {
-    const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname)).replace(/\/$/, '/index.html');
     try {
+      const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname)).replace(/\/$/, '/index.html');
       const body = await readFile(join(site, path));
       response.writeHead(200, { 'Content-Type': `${types[extname(path)] ?? 'application/octet-stream'}; charset=utf-8` }).end(body);
     } catch { response.writeHead(404).end('Not found\n'); }

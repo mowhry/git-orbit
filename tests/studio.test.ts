@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PRESETS, resolveStyle, STYLE_CHOICES } from '../src/index.js';
-import { choose, current, editFileUrl, fromHash, newFileUrl, OPTIONS, STAGES, surprise, toHash, workflow, type Selection } from '../studio/model.js';
+import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, surprise, toHash, workflow, type Selection } from '../studio/model.js';
 
 const template = await readFile('examples/profile-workflow.yml', 'utf8');
 /** The `with:` inputs of the Orbit step, as the action would receive them. */
@@ -40,6 +40,8 @@ test('the workflow changes nothing but the style, quotes colours and links back'
   assert.ok(yaml.startsWith(head) && yaml.endsWith(tail));
   assert.match(yaml, /\n {10}colors: '112233'\n/);
   assert.match(yaml, /# Change it here: https:\/\/mowhry\.github\.io\/git-orbit\/#user=mowhry&preset=warp&colors=112233\n/);
+  assert.equal(workflow(template, 'mowhry', selection, 'master'), yaml);
+  assert.equal(workflow(template, 'mowhry', selection, 'trunk'), yaml.replace('[main, master]', '["trunk"]'));
   assert.throws(() => workflow('name: other', 'mowhry', selection), /style block/);
 });
 
@@ -62,6 +64,19 @@ test('GitHub links carry the whole workflow without breaking out of the URL', ()
   assert.equal(url.searchParams.get('value'), yaml);
   assert.ok(url.href.length < 6000, `${url.href.length} characters`);
   assert.equal(editFileUrl('octocat', 'main'), 'https://github.com/octocat/octocat/edit/main/.github/workflows/orbit.yml');
+});
+
+test('README links edit the real file, or create one that shows the image', () => {
+  assert.equal(editReadmeUrl('octocat', 'main', 'readme.md'), 'https://github.com/octocat/octocat/edit/main/readme.md');
+  const url = new URL(newReadmeUrl('octocat', 'main'));
+  assert.equal(url.searchParams.get('filename'), 'README.md');
+  assert.equal(url.searchParams.get('value'), `${README_LINE}\n`);
+});
+
+test('the page accent stays readable whatever the fleet colour', () => {
+  for (const color of ['#000000', '#000080', '#400000', '#737373', '#ffffff'])
+    assert.ok(contrast(readable(color, '#0e1526'), '#0e1526') >= 4.5, color);
+  assert.equal(readable('#6da6cb', '#0e1526'), '#6da6cb');
 });
 
 test('every option of the engine can be chosen on the page', () => {

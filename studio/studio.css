@@ -82,16 +82,18 @@ dialog textarea { width: 100%; padding: 12px; border: 1px solid var(--line); bac
 .toast { position: fixed; bottom: 24px; left: 50%; margin: 0; padding: 10px 20px; border-radius: 4px; background: var(--ink); color: var(--ground); font-weight: 600; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .15s; }
 .toast.visible { opacity: 1; }
 
+/* Short windows: keep the first install step in view. */
+@media (min-width: 901px) and (max-height: 800px) { .preview { width: 100%; max-width: 76vh; align-self: center; } }
 @media (max-width: 900px) {
+  /* Never more than 40% of the height, so that choices stay visible on a phone held sideways. */
+  :root { --preview: min(50vw, 40vh); scroll-padding-top: calc(var(--preview) + 12px); }
   header { padding: 16px; }
   main { display: flex; flex-direction: column; gap: 24px; padding: 0 16px 64px; }
   /* The preview follows the choices; everything else flows with the page. */
   .stage { display: contents; }
-  .preview { position: sticky; top: 0; z-index: 5; margin: 0 -16px; border-width: 1px 0; flex: none; }
+  .preview { position: sticky; top: 0; z-index: 5; height: var(--preview); aspect-ratio: auto; margin: 0 -16px; border-width: 1px 0; flex: none; }
+  .preview img { width: auto; height: 100%; margin: 0 auto; }
   .bar > button { margin-left: 0; }
   #jump { display: block; }
-  .install { scroll-margin-top: 52vw; }
-  #options { order: 1; }
-  .install { order: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
