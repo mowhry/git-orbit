@@ -69,6 +69,9 @@ Private work is counted through `restrictedContributionsCount`, a total that Git
 shares when the user shows private contributions on their profile. It does not say what the
 contributions are, so each is worth one point, like a commit (`privateContributions` in the
 weights). The total is saved with the other metrics in the public state file.
+It stays there if the user hides private contributions later; to remove it, turn the setting
+off, then set `privateContributions` to `0` in that file. Otherwise the satellites stay, and
+new work adds to the score once it makes up for the hidden total.
 
 The disk cache lasts 30 minutes; `--cache PATH` sets its location. Simultaneous requests
 for the same account are grouped. During an outage or when an API limit is reached, the

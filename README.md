@@ -324,6 +324,10 @@ Quiet periods never remove the satellites you have earned.
   it. On your profile, above the contribution calendar, open **Contribution settings** and
   turn on **[Private contributions](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements)**.
   GitHub then shares a total, never the repositories, and the next run counts it.
+- **I want to stop showing my private total.** It is saved in the public
+  `output/.orbit-state/` folder and stays there, with its satellites, if you hide private
+  contributions again. To remove it, turn the setting off, then set `privateContributions`
+  to `0` in the file. Your Git history still contains the old number.
 - **Can an organization use it?** Not yet: only personal accounts are supported.
 - **I prefer a still image.** Use `output/orbit-static.svg`. Animations also stop for
   visitors who asked their system for reduced motion.
