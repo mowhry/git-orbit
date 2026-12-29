@@ -66,8 +66,7 @@ Open an issue with the expected behaviour, the observed behaviour, and, if possi
 minimal fixture without private data. For a pull request, describe the visible result
 and the checks you ran. Any additional dependency must meet a concrete need.
 
-CI checks the tests and the reproducibility of assets. The files in `output/` are
-produced by the repository owner's workflow; demo scenes live in
+CI checks the tests and the reproducibility of assets. Demo scenes live in
 `examples/constellations/`, `examples/presets/`, and `examples/styles/`.
 
 PNG compression uses `fflate`, pinned in `package-lock.json`: Node's native compression

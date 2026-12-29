@@ -5,4 +5,3 @@ examples/constellations/*.svg linguist-generated=true
 examples/constellations/index.html linguist-generated=true
 examples/presets/*.svg linguist-generated=true
 examples/styles/* linguist-generated=true
-output/*.svg linguist-generated=true

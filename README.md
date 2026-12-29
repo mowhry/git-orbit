@@ -489,7 +489,7 @@ studio/            The web page that designs a constellation
 scripts/art/       Source drawings, one file per body or spacecraft
 assets/            Exported pixel artwork and animation frames
 fixtures/          Sample activity data
-examples/          Generated scenes and workflow templates
+examples/          Generated scenes and the profile workflow
 tests/             Progression, rendering, API, cache, CLI, and repository tests
 ```
 

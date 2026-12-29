@@ -10,7 +10,7 @@ _site/
 .env
 .env.*
 !.env.example
-# Only local scratch renders; output/orbit.svg must be committed by the workflow.
+# Local scratch renders.
 /orbit.svg
 /orbit-static.svg
 *.log
