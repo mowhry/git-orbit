@@ -114,7 +114,7 @@ An image error returns a valid SVG with HTTP 200, `Cache-Control: no-store`, and
 ## Troubleshooting
 
 - **Image missing after the push**: wait for the first successful run of
-  **Grow my constellation**, then check `output/orbit.svg` in the repository.
+  **Grow my constellation**, then check `output/orbit.svg` in your profile repository.
 - **Image unreachable from the profile**: the repository that contains the image must be
   public; never put a private access token in the README URL.
 - **Automatic commit rejected**: check `permissions: contents: write` and the branch
