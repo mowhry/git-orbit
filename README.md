@@ -2,8 +2,10 @@
 
 > Build your GitHub constellation.
 
-Turn your GitHub activity into a living pixel-art constellation: a rotating Earth,
-CubeSats on tilted orbits, and a sky that grows with your projects.
+Turn your GitHub activity into a living pixel-art constellation: a rotating planet,
+satellites on tilted orbits, and a sky that grows with your projects. Keep the original
+Earth and its CubeSats, or make it yours with a black hole, a fleet of UFOs and your
+own colours.
 
 Embed it in your profile README and let GitHub Actions update it every day.
 No hosted service required.
@@ -17,12 +19,14 @@ No hosted service required.
 
 ## Features
 
-- Pixel-art Earth with a slow, 96-second rotation.
+- Twelve animated central bodies: Earth, seven other worlds, a star, a black hole, a
+  wormhole, and a pulsar.
+- Eight kinds of spacecraft, eight liveries, or any colour you like.
 - Up to 21 satellites across four inclined orbital planes.
-- Four CubeSat designs that evolve with contributions.
+- Four designs per spacecraft that evolve with contributions.
 - Repository stars become stars in the sky; reviews enable communication signals.
 - Self-contained animated SVGs, with static exports and reduced-motion support.
-- Transparent, dark, and light backgrounds.
+- Seven backgrounds, including transparent, plus nebulas, meteors, and a galaxy.
 - Daily updates through GitHub Actions, or local generation through the CLI.
 - Persistent progress and cached data for temporary GitHub API outages.
 
@@ -109,7 +113,49 @@ its limit.
 | Current streak | Brighter LEDs, radio signals, and slightly faster movement |
 
 Quiet periods do not remove earned satellites. The same username, visual state,
-and engine version produce identical SVG bytes.
+style, and engine version produce identical SVG bytes.
+
+## Make it yours
+
+| `--preset interstellar` | `--preset warp` |
+| :---: | :---: |
+| ![Black hole with golden probes](examples/presets/interstellar.svg) | ![Wormhole with a mixed fleet](examples/presets/warp.svg) |
+| **`--preset synthwave`** | **`--preset invasion`** |
+| ![Saturn over a neon horizon](examples/presets/synthwave.svg) | ![Alien world with flying saucers](examples/presets/invasion.svg) |
+| **`--preset red-planet`** | **`--preset lighthouse`** |
+| ![Mars with red rockets](examples/presets/red-planet.svg) | ![Pulsar with space telescopes](examples/presets/lighthouse.svg) |
+
+Start from a preset, or combine the options freely. An option you set yourself always
+wins over the preset.
+
+| Option | Values (default first) |
+| --- | --- |
+| `preset` | `classic`, `interstellar`, `warp`, `red-planet`, `moonshot`, `invasion`, `synthwave`, `lighthouse`, `inferno`, `random` |
+| `theme` | `transparent`, `dark`, `light`, `midnight`, `synthwave`, `ember`, `aurora` |
+| `body` | `earth`, `moon`, `mars`, `jupiter`, `saturn`, `neptune`, `lava`, `alien`, `sun`, `black-hole`, `wormhole`, `pulsar`, `random` |
+| `satellites` | `cubesat`, `station`, `telescope`, `probe`, `sputnik`, `ufo`, `rocket`, `astronaut`, `mixed`, `random` |
+| `colors` | `classic`, `gold`, `crimson`, `emerald`, `violet`, `rose`, `mono`, `neon`, `mixed`, `random`, or a hex colour such as `ff8800` |
+| `orbits` | `dots`, `dashes`, `line`, `none`, `random` |
+| `sky` | `stars`, `nebula`, `meteors`, `galaxy`, `random` |
+
+`mixed` varies the spacecraft or colours from one satellite to the next. `random` draws
+a value from your username: it is your own look, and it stays the same on every run.
+
+In your workflow, add the options next to `username`:
+
+```yaml
+      - uses: mowhry/git-orbit@master
+        with:
+          username: ${{ github.repository_owner }}
+          output-dir: output
+          preset: interstellar
+          satellites: astronaut
+          colors: 'ff8800' # Keep the quotes around hex colours.
+```
+
+To browse every value, clone the repository and open `examples/styles/index.html`.
+Style never affects progress: your satellites, tiers, and orbits stay exactly where
+your activity put them.
 
 ## Run locally
 
@@ -137,10 +183,15 @@ Additional examples:
 npm run generate -- your-username --demo --theme dark --output orbit.svg
 npm run generate -- your-username --demo --static --output orbit-static.svg
 
+# Your own style.
+npm run generate -- your-username --demo --preset interstellar --output orbit.svg
+npm run generate -- your-username --demo --body saturn --satellites ufo --colors ff8800 --output orbit.svg
+
 # Render saved activity without contacting GitHub.
 npm run generate -- your-username --fixture fixtures/growing.json --output orbit.svg
 
-# Generate all examples and open examples/constellations/index.html locally.
+# Generate all examples, then open examples/constellations/index.html
+# or examples/styles/index.html locally.
 npm run demo
 
 # After building, write only SVG to stdout.
@@ -158,7 +209,7 @@ when using `--output`, an existing image is preserved.
 | `username` | Repository owner | GitHub account to render |
 | `github-token` | `${{ github.token }}` | Token used to read the GitHub API |
 | `output-dir` | `output` | Destination for images and persistent activity data |
-| `theme` | `transparent` | `transparent`, `dark`, or `light` |
+| `preset`, `theme`, `body`, `satellites`, `colors`, `orbits`, `sky` | Original look | See [Make it yours](#make-it-yours) |
 
 The action generates:
 
@@ -173,10 +224,10 @@ output/
 The action renders files; the example workflow commits them. Activity snapshots
 contain aggregate metrics and a fetch timestamp, never the token.
 
-## Customization
+## Progression settings
 
-Use `--theme transparent`, `--theme dark`, or `--theme light` to choose a background.
-Use `--static` to disable all animation.
+Use `--static` to disable all animation. For the look of the scene, see
+[Make it yours](#make-it-yours).
 
 Scoring weights, unlock thresholds, and effect levels can be adjusted without
 changing the renderer:
@@ -197,7 +248,7 @@ npm start
 
 - Sample data: `http://127.0.0.1:3000/api/demo?username=your-username`
 - GitHub activity: `http://127.0.0.1:3000/api/orbit?username=your-username`
-- Options: `&theme=dark&animation=false`
+- Options: `&animation=false`, and every style option, such as `&body=black-hole&colors=ff8800`
 
 Real activity requires `GITHUB_TOKEN` or `GH_TOKEN`. Configure `HOST`, `PORT`, and
 `ORBIT_CACHE_DIR` through the environment. An optional local configuration template
@@ -210,7 +261,7 @@ works without running this server.
 ## Rendering and data
 
 Images are **800 × 400** and contain all required assets. Satellites use reusable
-SVG symbols; Earth uses an embedded PNG frame strip. Animation runs entirely in
+SVG symbols; the central body uses an embedded PNG frame strip. Animation runs entirely in
 CSS, with no scripts or external resources inside the image. Animated images have
 been checked in Chromium and Firefox, and respect `prefers-reduced-motion`.
 
@@ -243,8 +294,10 @@ npm run verify:generated   # Check generated files against committed versions.
 ```text
 src/github/        GitHub collection, normalization, and caching
 src/progression/   Activity-to-visual-state mapping
-src/renderer/      Earth, satellites, orbits, stars, and SVG output
-assets/            Pixel artwork and Earth animation frames
+src/style.ts       Style options, presets, and validation
+src/renderer/      Central bodies, satellites, liveries, skies, and SVG output
+scripts/art/       Source drawings, one file per body or spacecraft
+assets/            Exported pixel artwork and animation frames
 fixtures/          Sample activity data
 examples/          Generated scenes and workflow templates
 tests/             Progression, rendering, API, cache, CLI, and repository tests

@@ -21,6 +21,32 @@ erreur GitHub produit un SVG « No signal » sur stdout et un code de sortie non
 nul. Avec `--output`, une erreur préserve le fichier existant. Les fixtures
 acceptent des métriques normalisées ou un instantané enregistré par le cache.
 
+## Style
+
+```sh
+node dist/src/cli.js mowhry --demo --preset interstellar -o orbit.svg
+node dist/src/cli.js mowhry --demo --body saturn --satellites ufo --colors ff8800 -o orbit.svg
+node dist/src/cli.js mowhry --demo --preset random -o orbit.svg
+```
+
+| Option | Effet |
+| --- | --- |
+| `--preset` | Look complet prêt à l'emploi ; les autres options passent devant |
+| `--theme` | Fond de l'image |
+| `--body` | Astre central : planètes, étoile, trou noir, trou de ver, pulsar |
+| `--satellites` | Type d'engin, ou `mixed` pour une flotte variée |
+| `--colors` | Livrée des engins, `mixed`, ou une couleur hexadécimale |
+| `--orbits` | Tracé des orbites, `none` pour les masquer |
+| `--sky` | Décor derrière les étoiles |
+
+`--help` liste toutes les valeurs, et `examples/styles/index.html` les montre.
+`random` tire une valeur à partir du pseudo : le résultat est personnel et ne change
+pas d'une exécution à l'autre. Le style n'a aucun effet sur la progression.
+
+Les mêmes noms servent d'entrées à l'action GitHub et de paramètres à l'endpoint HTTP.
+Une couleur s'écrit avec ou sans `#`. Sans `#`, garde les guillemets en YAML
+(`colors: 'ff8800'`) ; avec, encode-le en `%23` dans une URL.
+
 ## Progression
 
 ```sh
@@ -59,7 +85,8 @@ npm start
 
 - Démo sans jeton : `http://127.0.0.1:3000/api/demo?username=mowhry`
 - Activité réelle : `http://127.0.0.1:3000/api/orbit?username=mowhry`
-- Options : `&theme=dark&animation=false`
+- Options : `&animation=false` et toutes les options de style, par exemple
+  `&body=black-hole&colors=ff8800`
 
 `HOST`, `PORT` et `ORBIT_CACHE_DIR` sont configurables. Pour utiliser un fichier
 local `.env`, copie [`.env.example`](../.env.example), renseigne-le et démarre :

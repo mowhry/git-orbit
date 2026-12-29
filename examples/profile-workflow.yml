@@ -25,6 +25,11 @@ jobs:
         with:
           username: ${{ github.repository_owner }}
           output-dir: output
+          # Optional: choose your style. See "Make it yours" in the README for every value.
+          # preset: interstellar
+          # body: black-hole
+          # satellites: ufo
+          # colors: 'ff8800'
       - name: Commit the constellation and its earned progress
         shell: bash
         run: |
