@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PRESETS, resolveStyle, STYLE_CHOICES } from '../src/index.js';
-import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, surprise, toHash, workflow, type Selection } from '../studio/model.js';
+import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, type Selection } from '../studio/model.js';
 
 const template = await readFile('examples/profile-workflow.yml', 'utf8');
 /** The `with:` inputs of the Orbit step, as the action would receive them. */
@@ -64,6 +64,13 @@ test('GitHub links carry the whole workflow without breaking out of the URL', ()
   assert.equal(url.searchParams.get('value'), yaml);
   assert.ok(url.href.length < 6000, `${url.href.length} characters`);
   assert.equal(editFileUrl('octocat', 'main'), 'https://github.com/octocat/octocat/edit/main/.github/workflows/orbit.yml');
+});
+
+test('the README shows the same line as the studio, and shared links have their picture', async () => {
+  assert.ok((await readFile('README.md', 'utf8')).includes(`\n${README_LINE}\n`));
+  const html = await readFile('studio/index.html', 'utf8'), png = await readFile('docs/social-preview.png');
+  assert.ok(html.includes(`content="${STUDIO_URL}social-preview.png"`) && html.includes(`<link rel="canonical" href="${STUDIO_URL}">`));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], ['width', 'height'].map(side => Number(html.match(`og:image:${side}" content="(\\d+)"`)![1])));
 });
 
 test('README links edit the real file, or create one that shows the image', () => {

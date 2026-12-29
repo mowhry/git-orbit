@@ -9,7 +9,8 @@ export const OPTIONS: readonly Option[] = ['body', 'satellites', 'colors', 'them
 export const PRESET_NAMES = Object.keys(PRESETS) as Preset[];
 export const STUDIO_URL = 'https://mowhry.github.io/git-orbit/';
 export const WORKFLOW_PATH = '.github/workflows/orbit.yml';
-export const README_LINE = '![My GitHub constellation](output/orbit.svg)';
+/** The image links to the studio, so that visitors can make their own. */
+export const README_LINE = `[![My GitHub constellation](output/orbit.svg)](${STUDIO_URL})`;
 
 /** Sample activity for each stage of growth; the same numbers as fixtures/. */
 export const STAGES = {

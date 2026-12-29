@@ -176,9 +176,9 @@ function drawInstall(): void {
   const branch = defaultBranch();
   const wait = 'Wait until the run is green, about a minute.', run = link('See the run', actionsUrl(name), 'secondary');
   const showIt = (title: string): HTMLLIElement => profile.state === 'ready' && !profile.readme
-    ? step(title, `${wait} Your repository has no README yet: GitHub opens a new one with the image in it. Commit it.`,
+    ? step(title, `${wait} Your repository has no README yet: GitHub opens a new one with the image in it. Commit it. The image links here, so that visitors can make their own.`,
       run, link('Create my README', newReadmeUrl(name, branch), 'secondary'))
-    : step(title, `${wait} Then copy this line, paste it where you want the image, and commit.`, element('code', {}, README_LINE),
+    : step(title, `${wait} Then copy this line, paste it where you want the image, and commit. The image links here, so that visitors can make their own.`, element('code', {}, README_LINE),
       run, copy('Copy line', 'readme', 'secondary'), link('Open my README', editReadmeUrl(name, branch, profile.state === 'ready' ? profile.readme : undefined), 'secondary'));
   const readme = showIt('Show it in your README');
   const add = step('Add the workflow', 'GitHub opens with the file filled in. Choose “Commit changes” and it starts.',

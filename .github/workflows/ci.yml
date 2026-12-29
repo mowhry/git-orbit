@@ -19,3 +19,17 @@ jobs:
       - run: npm run site
       - name: Check reproducible assets and examples
         run: npm run verify:generated
+  # What people get when they follow the README: the published action, from another repository.
+  published-action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: mowhry/git-orbit@master
+        with:
+          username: octocat
+          preset: interstellar
+          colors: 'ff8800'
+      - run: |
+          grep -q "octocat's Git Orbit" output/orbit.svg
+          test -s output/orbit-static.svg
+          test -s output/.orbit-state/octocat.json

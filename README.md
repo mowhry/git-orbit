@@ -9,7 +9,7 @@ they orbit: Earth, Mars, a black hole, a wormhole, and more.
 [![Tests](https://github.com/mowhry/git-orbit/actions/workflows/ci.yml/badge.svg)](https://github.com/mowhry/git-orbit/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![A black hole surrounded by golden probes](examples/presets/interstellar.svg)
+[![A black hole surrounded by golden probes](examples/presets/interstellar.svg)](https://mowhry.github.io/git-orbit/)
 
 Free, no server, no token to create: GitHub Actions redraws your image every day.
 
@@ -123,8 +123,11 @@ right away: follow it in the **Actions** tab. It usually takes less than a minut
 **C. Show the image.** Once the run is green, edit your profile `README.md` and add:
 
 ```md
-![My GitHub constellation](output/orbit.svg)
+[![My GitHub constellation](output/orbit.svg)](https://mowhry.github.io/git-orbit/)
 ```
+
+The image links to the studio, so that visitors can make their own. For the image alone, use
+`![My GitHub constellation](output/orbit.svg)`.
 
 That's it. Your constellation now updates itself every day.
 
