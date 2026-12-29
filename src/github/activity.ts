@@ -1,8 +1,8 @@
 import type { GitHubActivity } from '../types.js';
 
 export function validateUsername(value: string): string {
-  if (!/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(value)) {
-    throw new Error('Invalid GitHub username (1–39 letters, digits or single hyphens).');
+  if (!/^[a-z\d][a-z\d-]{0,38}$/i.test(value)) {
+    throw new Error('Invalid GitHub username (1–39 letters, digits or hyphens).');
   }
   return value.toLowerCase();
 }

@@ -9,7 +9,8 @@ const root = fileURLToPath(new URL('../', import.meta.url)), site = join(root, '
 await rm(site, { recursive: true, force: true });
 await mkdir(site);
 for (const [from, to] of [['studio/index.html', 'index.html'], ['studio/studio.css', 'studio.css'],
-  ['examples/profile-workflow.yml', 'profile-workflow.yml'], ['assets/bodies/saturn.svg', 'favicon.svg']])
+  ['examples/profile-workflow.yml', 'profile-workflow.yml'], ['assets/bodies/saturn.svg', 'favicon.svg'],
+  ['docs/social-preview.png', 'social-preview.png']])
   await cp(join(root, from), join(site, to));
 
 const modules = new Set(['studio/studio.js']);
@@ -25,7 +26,7 @@ for (const path of modules) {
 console.log(`_site: ${modules.size} modules`);
 
 if (process.argv.includes('--serve')) {
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.yml': 'text/plain' };
+  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.yml': 'text/plain', '.png': 'image/png' };
   const port = Number(process.env.PORT ?? 4000);
   createServer(async (request, response) => {
     try {

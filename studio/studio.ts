@@ -8,7 +8,7 @@ import { actionsUrl, choose, current, editFileUrl, editReadmeUrl, fromHash, newF
   PRESET_NAMES, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, WORKFLOW_PATH, type Option, type Preset, type Selection, type Stage } from './model.js';
 
 /** What GitHub says about the profile repository. "unknown" also covers rate limits and outages. */
-type Profile = { state: 'none' | 'checking' | 'missing' | 'unknown' } | { state: 'ready'; branch: string; installed: boolean; readme: string | undefined };
+type Profile = { state: 'none' | 'checking' | 'missing' | 'organization' | 'unknown' } | { state: 'ready'; branch: string; installed: boolean; readme: string | undefined };
 
 const TITLES: Record<Option, [title: string, hint: string]> = {
   body: ['Planet', 'What your satellites orbit.'],
@@ -176,9 +176,9 @@ function drawInstall(): void {
   const branch = defaultBranch();
   const wait = 'Wait until the run is green, about a minute.', run = link('See the run', actionsUrl(name), 'secondary');
   const showIt = (title: string): HTMLLIElement => profile.state === 'ready' && !profile.readme
-    ? step(title, `${wait} Your repository has no README yet: GitHub opens a new one with the image in it. Commit it.`,
+    ? step(title, `${wait} Your repository has no README yet: GitHub opens a new one with the image in it. Commit it. The image links here, so that visitors can make their own.`,
       run, link('Create my README', newReadmeUrl(name, branch), 'secondary'))
-    : step(title, `${wait} Then copy this line, paste it where you want the image, and commit.`, element('code', {}, README_LINE),
+    : step(title, `${wait} Then copy this line, paste it where you want the image, and commit. The image links here, so that visitors can make their own.`, element('code', {}, README_LINE),
       run, copy('Copy line', 'readme', 'secondary'), link('Open my README', editReadmeUrl(name, branch, profile.state === 'ready' ? profile.readme : undefined), 'secondary'));
   const readme = showIt('Show it in your README');
   const add = step('Add the workflow', 'GitHub opens with the file filled in. Choose “Commit changes” and it starts.',
@@ -186,6 +186,7 @@ function drawInstall(): void {
   const create = (detail: string): HTMLLIElement => step('Create your profile repository', detail, link('Create repository', newRepositoryUrl(name)));
   switch (profile.state) {
     case 'checking': status.textContent = 'Looking for your profile repository…'; return;
+    case 'organization': status.textContent = `${name} is an organization. Git Orbit only draws personal accounts for now.`; return;
     case 'missing':
       status.textContent = `There is no public repository named ${name}/${name} yet. GitHub shows its README on your profile.`;
       steps.append(create('Keep it public and turn on “Add README”, then come back here.'));
@@ -244,12 +245,15 @@ function lookUp(delay: number, recheck = false): void {
       const repository = await get('');
       if (repository.status === 404) found = { state: 'missing' };
       else if (repository.ok) {
-        const { default_branch: branch } = await repository.json() as { default_branch: string };
-        // An empty repository answers 404 to both.
-        const [file, root] = await Promise.all([get(`/contents/${WORKFLOW_PATH}`), get('/contents/')]);
-        if ([file, root].every(({ ok, status }) => ok || status === 404)) {
-          const names = root.ok ? (await root.json() as { name: string }[]).map(entry => entry.name) : [];
-          found = { state: 'ready', branch, installed: file.ok, readme: names.find(entry => /^readme\.md$/i.test(entry)) };
+        const { default_branch: branch, owner: account } = await repository.json() as { default_branch: string; owner?: { type?: string } };
+        if (account?.type === 'Organization') found = { state: 'organization' };
+        else {
+          // An empty repository answers 404 to both.
+          const [file, root] = await Promise.all([get(`/contents/${WORKFLOW_PATH}`), get('/contents/')]);
+          if ([file, root].every(({ ok, status }) => ok || status === 404)) {
+            const names = root.ok ? (await root.json() as { name: string }[]).map(entry => entry.name) : [];
+            found = { state: 'ready', branch, installed: file.ok, readme: names.find(entry => /^readme\.md$/i.test(entry)) };
+          }
         }
       }
     } catch { /* offline or blocked: stay on "unknown" */ }

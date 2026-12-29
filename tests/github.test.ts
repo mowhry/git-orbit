@@ -65,5 +65,7 @@ test('streak can end yesterday but cannot cross a missing day', () => {
 
 test('username validation blocks traversal and permits valid GitHub handles', () => {
   assert.equal(validateUsername('A-b9'), 'a-b9');
-  for (const name of ['../x', '<svg>', 'a--b', '-bad', 'bad-', 'a'.repeat(40), '']) assert.throws(() => validateUsername(name));
+  // Older accounts may have names that GitHub no longer accepts at sign-up.
+  for (const name of ['john--doe', 'mr-']) assert.equal(validateUsername(name), name);
+  for (const name of ['../x', '<svg>', 'a/b', '-bad', 'a'.repeat(40), '']) assert.throws(() => validateUsername(name));
 });
