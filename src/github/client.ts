@@ -17,7 +17,7 @@ const REPOSITORIES = `query OrbitRepositories($login:String!,$cursor:String){use
 }}`;
 const HISTORY = `query OrbitHistory($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){
   contributionsCollection(from:$from,to:$to){
-    totalCommitContributions totalPullRequestContributions totalPullRequestReviewContributions
+    totalCommitContributions totalPullRequestContributions totalPullRequestReviewContributions restrictedContributionsCount
     contributionCalendar{weeks{contributionDays{date contributionCount}}}
   }
 }}`;
@@ -94,11 +94,12 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
     if (!cursor || seenCursors.has(cursor)) throw new GitHubError('GitHub repository pagination did not advance.', 'unavailable');
     seenCursors.add(cursor);
   } while (true);
-  let commits = 0, pullRequests = 0, reviews = 0;
+  let commits = 0, pullRequests = 0, reviews = 0, privateContributions = 0;
   const days = new Map<string, number>();
   for (const window of windows) {
     type History = { user: { contributionsCollection: {
       totalCommitContributions: number; totalPullRequestContributions: number; totalPullRequestReviewContributions: number;
+      restrictedContributionsCount: number;
       contributionCalendar: { weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
     } } };
     const data = await query<History>(HISTORY, window);
@@ -106,6 +107,7 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
     commits += apiCount(collection?.totalCommitContributions);
     pullRequests += apiCount(collection?.totalPullRequestContributions);
     reviews += apiCount(collection?.totalPullRequestReviewContributions);
+    privateContributions += apiCount(collection?.restrictedContributionsCount);
     if (!Array.isArray(collection?.contributionCalendar?.weeks)) throw new GitHubError('GitHub returned no calendar.', 'unavailable');
     for (const week of collection.contributionCalendar.weeks) {
       if (!Array.isArray(week?.contributionDays)) throw new GitHubError('GitHub returned an incomplete calendar.', 'unavailable');
@@ -116,7 +118,7 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
       }
     }
   }
-  const activity = normalizeActivity({ commits, pullRequests, reviews, starsReceived,
+  const activity = normalizeActivity({ commits, pullRequests, reviews, privateContributions, starsReceived,
     accountAgeDays: Math.floor((now.getTime() - Date.parse(account.user.createdAt)) / 86_400_000),
     currentStreak: currentStreak(days, now.toISOString().slice(0, 10)),
   });

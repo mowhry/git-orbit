@@ -25,7 +25,7 @@ test('collector accumulates every year and paginates every repository', async ()
     } };
     else user = { contributionsCollection: {
       totalCommitContributions: body.variables.from === '2025-01-01T00:00:00.000Z' ? 5 : 10,
-      totalPullRequestContributions: 2, totalPullRequestReviewContributions: 3,
+      totalPullRequestContributions: 2, totalPullRequestReviewContributions: 3, restrictedContributionsCount: 7,
       contributionCalendar: { weeks: [{ contributionDays: ['2024-12-31', '2025-01-01', '2025-01-02'].map(date => ({ date, contributionCount: date.endsWith('02') ? 0 : 1 })) }] },
     } };
     return Response.json({ data: { user } });
@@ -34,6 +34,7 @@ test('collector accumulates every year and paginates every repository', async ()
   assert.equal(result.username, 'mowhry');
   assert.equal(result.activity.commits, 15); assert.equal(result.activity.pullRequests, 4);
   assert.equal(result.activity.reviews, 6); assert.equal(result.activity.starsReceived, 40);
+  assert.equal(result.activity.privateContributions, 14);
   assert.equal(result.activity.currentStreak, 2); assert.equal(calls.length, 5);
 });
 

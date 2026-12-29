@@ -33,3 +33,16 @@ jobs:
           grep -q "octocat's Git Orbit" output/orbit.svg
           test -s output/orbit-static.svg
           test -s output/.orbit-state/octocat.json
+  # The action as this branch leaves it, on live data.
+  this-action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          username: mowhry
+          output-dir: try
+      - run: |
+          test -s try/orbit.svg
+          cat try/.orbit-state/mowhry.json

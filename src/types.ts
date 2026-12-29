@@ -5,6 +5,8 @@ export interface GitHubActivity {
   commits: number;
   pullRequests: number;
   reviews: number;
+  /** Work the token cannot see, of any kind. Zero unless the user shows it on their profile. */
+  privateContributions?: number;
   starsReceived: number;
   accountAgeDays: number;
   currentStreak?: number;

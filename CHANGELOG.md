@@ -8,6 +8,7 @@
   it, so that visitors of a profile can make their own.
 - Accounts with a trailing or double hyphen in their name are accepted, and organizations
   get a clear message.
+- Private contributions count, one point each, when your profile shows them.
 - The profile workflow no longer fails when you edit your README while it is drawing.
 - Choose the central body: Earth, Moon, Mars, Jupiter, Saturn, an ice giant, a lava
   world, an alien world, a star, a black hole, a wormhole, or a pulsar, all animated.
