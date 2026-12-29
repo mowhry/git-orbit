@@ -1,16 +1,16 @@
-# Constellation générée
+# Generated constellation
 
-Le workflow **Grow my constellation** remplit ce dossier avec les données GitHub
-du propriétaire du dépôt après le premier push sur `master`, puis chaque jour.
+The **Grow my constellation** workflow fills this folder with the repository owner's
+GitHub data after the first push to `master`, then every day.
 
-| Fichier | Contenu |
+| File | Content |
 | --- | --- |
-| `orbit.svg` | Constellation animée, fond transparent |
-| `orbit-static.svg` | Même constellation sans animation |
-| `.orbit-state/<pseudo>.json` | Métriques cumulées et date du dernier relevé |
+| `orbit.svg` | Animated constellation, transparent background |
+| `orbit-static.svg` | The same constellation without animation |
+| `.orbit-state/<username>.json` | Cumulative metrics and date of the last snapshot |
 
-Ces fichiers sont suivis par Git. L'instantané contient uniquement des métriques
-agrégées, jamais le jeton. Conserve-le pour mémoriser la progression.
+These files are tracked by Git. The snapshot contains aggregate metrics only, never the
+token. Keep it to preserve progress.
 
-Les images apparaîtront après la première exécution réussie du workflow.
-Les exemples immédiatement disponibles sont dans [`examples/constellations/`](../examples/constellations/).
+The images appear after the first successful run of the workflow. Ready-made examples are
+in [`examples/constellations/`](../examples/constellations/).

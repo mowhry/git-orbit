@@ -1,6 +1,6 @@
-# Contribuer à Git Orbit
+# Contributing to Git Orbit
 
-Node.js 22 ou supérieur et npm sont nécessaires.
+You need Node.js 22 or later and npm.
 
 ```sh
 npm ci
@@ -8,65 +8,63 @@ npm test
 npm run demo
 ```
 
-Les tests utilisent des réponses GitHub simulées : aucun jeton ni compte externe
-n'est requis. Pour essayer la collecte réelle, définis `GITHUB_TOKEN` puis lance
-`npm run generate -- TON-PSEUDO --output orbit.svg`.
+Tests use mocked GitHub responses: no token or external account is required. To try
+real data collection, set `GITHUB_TOKEN`, then run
+`npm run generate -- YOUR-USERNAME --output orbit.svg`.
 
-## Modifier le rendu
+## Changing the rendering
 
-Le pipeline reste séparé : collecte → métriques normalisées → progression → scène
-SVG. Garde les couleurs limitées, les pixels nets et les images lisibles à 800 × 400.
-N'ajoute pas de compteurs ni de panneaux de statistiques dans les constellations.
+The pipeline stays separated: collection → normalized metrics → progression → SVG
+scene. Keep colours limited, pixels crisp, and images readable at 800 × 400. Do not add
+counters or statistics panels to constellations.
 
-Le rendu doit être déterministe. Toute variation utilise la graine du pseudo,
-jamais `Math.random()`. Les étoiles ne créent pas de satellites, l'inactivité ne
-retire pas de matériel acquis, et le plafond reste à 21 satellites.
+Rendering must be deterministic. Every variation uses the username as its seed, never
+`Math.random()`. Stars do not create satellites, inactivity does not remove earned
+hardware, and the cap stays at 21 satellites.
 
-Les dessins source sont dans `scripts/art/`, un fichier par astre ou par engin :
+Source drawings live in `scripts/art/`, one file per body or spacecraft:
 
-- **Astre** (`bodies/`) : exporte `label`, `width`, `height`, `frameCount`, `duration`
-  et `frame(index)`, qui renvoie une grille de couleurs. L'animation doit boucler,
-  `frame(0)` sert d'image statique, la bande PNG reste sous 40 ko et sous 6912 px.
-- **Engin** (`satellites/`) : exporte `led` et `draw(tier, r)` pour les quatre niveaux,
-  sur une grille de 34 × 24. N'utilise que les couleurs `HULL` de `palette.mjs` : les
-  livrées les remplacent au rendu. Ajoute `directional = true` si l'engin a un avant,
-  dessiné vers la droite : il se retourne quand il repart vers la gauche.
+- **Body** (`bodies/`): exports `label`, `width`, `height`, `frameCount`, `duration`, and
+  `frame(index)`, which returns a grid of colours. The animation must loop, `frame(0)`
+  is the still image, and the PNG strip stays under 40 kB and within 6912 px.
+- **Spacecraft** (`satellites/`): exports `led` and `draw(tier, r)` for the four levels,
+  on a 34 × 24 grid. Use only the `HULL` colours from `palette.mjs`: liveries replace
+  them at render time. Add `directional = true` if the craft has a front, drawn facing
+  right: it turns around when it travels left.
 
-Ajoute ensuite le nom dans `scripts/build-assets.mjs`. Il apparaît alors dans l'aide,
-la validation, les tests et la galerie. N'utilise ni `Math.pow` ni `Math.exp` dans un
-dessin : leur résultat peut varier d'une version de Node à l'autre.
+Then add the name to `scripts/build-assets.mjs`. It appears in the help, validation,
+tests, and gallery. The README is updated by hand, and a test checks that it lists every
+value. Do not use `Math.pow` or `Math.exp` in a drawing: their results can vary between
+Node versions.
 
-Les livrées sont dans `src/renderer/liveries.ts`, les fonds dans `themes.ts`, les
-ciels dans `sky.ts` et les préréglages dans `src/style.ts`. Le rendu sans option est
-l'identité du projet : il doit rester identique à l'octet près.
+Liveries are in `src/renderer/liveries.ts`, backgrounds in `themes.ts`, skies in
+`sky.ts`, and presets in `src/style.ts`. The look without any option is the project's
+identity: it must stay byte-identical.
 
-Après une modification des assets :
+After changing assets:
 
 ```sh
 npm run assets
 npm run demo
 npm test
-npm run verify:generated # après avoir commité les fichiers générés
+npm run verify:generated # after committing the generated files
 ```
 
-Inclus les SVG, les PNG d'animation, `src/renderer/assets.generated.ts` et les
-exemples régénérés dans le même commit. Compare la galerie sur fond clair et
-sombre. Pour une animation, vérifie aussi le mode statique et la réduction des
-mouvements dans le navigateur. Les instantanés des tests sont les SVG statiques
-de `examples/constellations/`.
+Include the SVGs, the animation PNGs, `src/renderer/assets.generated.ts`, and the
+regenerated examples in the same commit. Compare the gallery on light and dark
+backgrounds. For an animation, also check static mode and reduced motion in the browser.
+The test snapshots are the static SVGs in `examples/constellations/`.
 
-## Proposer un changement
+## Proposing a change
 
-Ouvre une issue avec le comportement attendu, le comportement observé et, si
-possible, une fixture minimale sans données privées. Pour une pull request,
-décris le résultat visible et les vérifications effectuées. Une dépendance
-supplémentaire doit répondre à un besoin concret.
+Open an issue with the expected behaviour, the observed behaviour, and, if possible, a
+minimal fixture without private data. For a pull request, describe the visible result
+and the checks you ran. Any additional dependency must meet a concrete need.
 
-La CI vérifie les tests et la reproductibilité des assets. Les fichiers de
-`output/` sont produits par le workflow du propriétaire du dépôt ; les scènes
-de démonstration vivent dans `examples/constellations/`, `examples/presets/` et
-`examples/styles/`.
+CI checks the tests and the reproducibility of assets. The files in `output/` are
+produced by the repository owner's workflow; demo scenes live in
+`examples/constellations/`, `examples/presets/`, and `examples/styles/`.
 
-La compression PNG utilise `fflate`, verrouillé dans `package-lock.json` : les
-compressions natives de Node peuvent différer entre zlib et zlib-ng. Cette
-dépendance sert uniquement à fabriquer les assets, pas à exécuter le moteur.
+PNG compression uses `fflate`, pinned in `package-lock.json`: Node's native compression
+can differ between zlib and zlib-ng. This dependency is only used to build the assets,
+not to run the engine.

@@ -1,98 +1,98 @@
-# Publier git-orbit et l'afficher sur le profil mowhry
+# Publishing git-orbit and showing it on the mowhry profile
 
-Le dépôt local est prêt pour `https://github.com/mowhry/git-orbit` : branche
-`master`, historique de commits, remote `origin`, licence MIT et workflows inclus.
-Le projet est autonome : ni les dépôts de référence ni les prototypes locaux
-ne sont nécessaires pour le compiler.
+This guide is for the repository owner. To add a constellation to your own profile, follow
+the [README](../README.md#2-add-it-to-your-profile) instead.
 
-## 1. Vérifier le dépôt distant
+The local repository is ready for `https://github.com/mowhry/git-orbit`: `master` branch,
+commit history, `origin` remote, MIT license, and workflows included. The project is
+self-contained: neither the reference repositories nor the local prototypes are needed to
+build it.
 
-Le dépôt cible est **mowhry/git-orbit**. Pour afficher directement ses images
-sur ton profil public, rends ce dépôt public dans ses paramètres GitHub.
-Si tu réutilises le projet sous un autre nom, adapte le remote et les URL ci-dessous.
+## 1. Check the remote repository
 
-## 2. Envoyer le projet
+The target repository is **mowhry/git-orbit**. To show its images directly on your public
+profile, make the repository public in its GitHub settings. If you reuse the project under
+another name, adapt the remote and the URLs below.
 
-Depuis ce dossier :
+## 2. Push the project
+
+From this folder:
 
 ```sh
 git push -u origin master
 ```
 
-Utilise ton authentification GitHub habituelle. Si ton compte ou le nom du dépôt
-est différent, adapte d'abord le remote et les liens du README :
+Use your usual GitHub authentication. If your account or the repository name is different,
+first update the remote and the README links:
 
 ```sh
-git remote set-url origin https://github.com/TON-PSEUDO/git-orbit.git
+git remote set-url origin https://github.com/YOUR-USERNAME/git-orbit.git
 ```
 
-## 3. Attendre la génération
+## 3. Wait for the generation
 
-Le premier push sur `master` lance deux workflows dans l'onglet **Actions** :
+The first push to `master` starts two workflows in the **Actions** tab:
 
-- **Test Git Orbit** : compilation, tests et vérification des assets.
-- **Grow my constellation** : collecte de ton historique GitHub et génération
-  de `output/orbit.svg`, `output/orbit-static.svg` et `output/.orbit-state/mowhry.json`.
+- **Test Git Orbit**: build, tests, and asset checks.
+- **Grow my constellation**: collects your GitHub history and generates
+  `output/orbit.svg`, `output/orbit-static.svg`, and `output/.orbit-state/mowhry.json`.
 
-Le second workflow effectue un commit avec les fichiers générés. Il se relance
-chaque jour à 03:23 UTC et peut aussi être déclenché par **Run workflow**.
-Le jeton intégré de GitHub Actions est utilisé ; aucun secret personnel n'est
-nécessaire pour ce parcours avec les données publiques.
+The second workflow commits the generated files. It runs again every day, scheduled at
+03:23 UTC, and can also be started with **Run workflow**. It uses the built-in GitHub
+Actions token; no personal secret is needed for public data.
 
-Si le push automatique est refusé, vérifie que le workflow dispose de
-`contents: write` et que les règles du dépôt autorisent ce commit sur `master`.
-Une exécution authentifiée ne peut être vérifiée qu'après cette publication.
+If the automatic push is rejected, check that the workflow has `contents: write` and that
+the repository rules allow this commit on `master`. An authenticated run can only be
+verified after publishing.
 
-Après le commit automatique, synchronise ta copie locale avant de continuer
-à travailler :
+After the automatic commit, update your local copy before you continue working:
 
 ```sh
 git pull --ff-only
 ```
 
-## 4. Ajouter l'image au README du profil
+## 4. Add the image to the profile README
 
-Dans le `README.md` de **mowhry/mowhry**, ajoute :
+In the `README.md` of **mowhry/mowhry**, add:
 
 ```md
-![Ma constellation GitHub](https://raw.githubusercontent.com/mowhry/git-orbit/master/output/orbit.svg)
+![My GitHub constellation](https://raw.githubusercontent.com/mowhry/git-orbit/master/output/orbit.svg)
 ```
 
-Ou, pour centrer l'image et choisir sa largeur :
+Or, to centre the image and choose its width:
 
 ```html
 <p align="center">
   <a href="https://github.com/mowhry/git-orbit">
     <img src="https://raw.githubusercontent.com/mowhry/git-orbit/master/output/orbit.svg"
-         width="800" alt="Ma constellation GitHub" />
+         width="800" alt="My GitHub constellation" />
   </a>
 </p>
 ```
 
-L'image devient disponible après la première génération réussie. Pour une image
-sans mouvement, remplace `orbit.svg` par `orbit-static.svg`.
+The image becomes available after the first successful generation. For a still image,
+replace `orbit.svg` with `orbit-static.svg`.
 
-Cette installation conserve le moteur et les images dans `git-orbit` ; une seule
-ligne suffit dans le profil. Aucun serveur ni hébergement supplémentaire n'est
-nécessaire. GitHub peut mettre un peu de temps à rafraîchir son
-[cache d'images](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls).
+This setup keeps the engine and the images in `git-orbit`; a single line in the profile is
+enough. No additional server or hosting is needed. GitHub may take a little time to refresh
+its [image cache](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls).
 
-## Variante : générer directement dans le dépôt de profil
+## Alternative: generate directly in the profile repository
 
-Après avoir publié `mowhry/git-orbit`, copie
-[`examples/profile-workflow.yml`](../examples/profile-workflow.yml) vers
-`.github/workflows/orbit.yml` dans `mowhry/mowhry`. Déclenche ce workflow une fois,
-puis utilise un chemin local dans le README :
+Once `mowhry/git-orbit` is published, copy
+[`examples/profile-workflow.yml`](../examples/profile-workflow.yml) to
+`.github/workflows/orbit.yml` in `mowhry/mowhry`. Committing it starts the first run. Then
+use a local path in the README:
 
 ```md
-![Ma constellation GitHub](output/orbit.svg)
+![My GitHub constellation](output/orbit.svg)
 ```
 
-Choisis un seul de ces deux emplacements de génération. Le workflow d'exemple
-utilise `mowhry/git-orbit@master`, sans dépendre d'un tag qui n'existe pas encore.
+Choose only one of these two generation locations. The example workflow uses
+`mowhry/git-orbit@master`, without relying on a tag that does not exist yet.
 
-## Repères GitHub
+## GitHub references
 
-- [Créer et utiliser une action composite](https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action)
-- [Déclenchement et absence de boucle lors des commits du jeton intégré](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
-- [Déclencheurs planifiés et manuels](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+- [Creating and using a composite action](https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action)
+- [Triggering workflows, and why commits made with the built-in token do not loop](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+- [Scheduled and manual triggers](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
