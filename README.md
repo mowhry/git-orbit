@@ -13,6 +13,13 @@ they orbit: Earth, Mars, a black hole, a wormhole, and more.
 
 Free, no server, no token to create: GitHub Actions redraws your image every day.
 
+### [Design yours in the studio →](https://mowhry.github.io/git-orbit/)
+
+[![The studio: a live preview, install steps, and every planet to choose from](docs/studio.png)](https://mowhry.github.io/git-orbit/)
+
+Click on what you like, watch it move, and let the studio fill in the file for you. Come
+back any time to change your look. Prefer to do it by hand? Everything is below.
+
 **[1. Pick a look](#1-pick-a-look)** ·
 **[2. Add it to your profile](#2-add-it-to-your-profile)** ·
 **[3. Make it yours](#3-make-it-yours)** ·
@@ -49,7 +56,8 @@ and `random` draws a look from your username. It is yours, and it stays the same
 
 ## 2. Add it to your profile
 
-You only need a browser.
+You only need a browser. The [studio](https://mowhry.github.io/git-orbit/) opens GitHub with step B already filled
+in; these are the same steps by hand.
 
 **A. Open your profile repository.** It is the public repository named exactly like your
 username: `YOUR-USERNAME/YOUR-USERNAME`. If you do not have one,
@@ -121,7 +129,9 @@ That's it. Your constellation now updates itself every day.
 
 ## 3. Make it yours
 
-Edit `.github/workflows/orbit.yml` on GitHub, change the lines under **Your style**, and
+The easy way: design your new look in the [studio](https://mowhry.github.io/git-orbit/), then follow its two update steps.
+
+By hand: edit `.github/workflows/orbit.yml` on GitHub, change the lines under **Your style**, and
 commit. The image is redrawn automatically.
 
 Start from a preset and change only what you want, or combine the options freely. An option
@@ -450,6 +460,7 @@ npm ci
 npm test
 npm run assets             # Regenerate artwork and the embedded asset module.
 npm run demo               # Rebuild the example gallery.
+npm run studio             # Serve the studio on http://127.0.0.1:4000/.
 npm run verify:generated   # Check generated files against committed versions.
 ```
 
@@ -458,6 +469,7 @@ src/github/        GitHub collection, normalization, and caching
 src/progression/   Activity-to-visual-state mapping
 src/style.ts       Style options, presets, and validation
 src/renderer/      Central bodies, satellites, liveries, skies, and SVG output
+studio/            The web page that designs a constellation
 scripts/art/       Source drawings, one file per body or spacecraft
 assets/            Exported pixel artwork and animation frames
 fixtures/          Sample activity data

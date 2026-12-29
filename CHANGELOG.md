@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Studio: a web page to design a constellation with a live preview, share the look as a
+  link, and install or update it on GitHub. It runs the engine in the browser.
 - Choose the central body: Earth, Moon, Mars, Jupiter, Saturn, an ice giant, a lava
   world, an alien world, a star, a black hole, a wormhole, or a pulsar, all animated.
 - Eight kinds of spacecraft with four levels each, eight liveries, any hex colour, and
