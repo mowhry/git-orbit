@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { STYLE_CHOICES } from '../src/index.js';
 
 test('CLI emits only SVG on stdout and supports offline fixtures', () => {
   const run = spawnSync(process.execPath, ['dist/src/cli.js', 'mowhry', '--fixture', 'fixtures/active.json', '--static'], { encoding: 'utf8' });
@@ -27,4 +28,10 @@ test('a failed authenticated refresh preserves an existing output file', async (
     assert.equal(await readFile(output, 'utf8'), 'existing constellation');
     assert.equal(run.stdout, '');
   } finally { await rm(dir, { recursive: true }); }
+});
+test('CLI documents every style option and rejects typos before any request', () => {
+  const help = spawnSync(process.execPath, ['dist/src/cli.js', '--help'], { encoding: 'utf8' }).stdout;
+  for (const choices of Object.values(STYLE_CHOICES)) for (const choice of choices) assert.ok(help.includes(choice), choice);
+  const run = spawnSync(process.execPath, ['dist/src/cli.js', 'mowhry', '--body', 'marz'], { encoding: 'utf8' });
+  assert.equal(run.status, 1); assert.equal(run.stdout, ''); assert.match(run.stderr, /Unknown body "marz"\. Choose earth, moon/);
 });

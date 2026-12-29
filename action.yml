@@ -13,9 +13,27 @@ inputs:
   output-dir:
     description: Directory for orbit.svg, orbit-static.svg and persistent activity history.
     default: output
+  preset:
+    description: Ready-made look, such as interstellar or red-planet. The options below override it.
+    default: ''
   theme:
-    description: transparent, dark or light.
-    default: transparent
+    description: Background. transparent when empty.
+    default: ''
+  body:
+    description: What sits at the centre, such as mars, saturn or black-hole. earth when empty.
+    default: ''
+  satellites:
+    description: Spacecraft type, such as station, ufo or mixed. cubesat when empty.
+    default: ''
+  colors:
+    description: Satellite livery, such as gold or mixed, or a hex colour such as ff8800. classic when empty.
+    default: ''
+  orbits:
+    description: Orbit lines, dots, dashes, line or none. dots when empty.
+    default: ''
+  sky:
+    description: Scenery behind the stars, stars, nebula, meteors or galaxy. stars when empty.
+    default: ''
 runs:
   using: composite
   steps:
@@ -34,12 +52,20 @@ runs:
         ORBIT_ACTION_PATH: ${{ github.action_path }}
         ORBIT_OUTPUT_DIR: ${{ inputs.output-dir }}
         ORBIT_USERNAME: ${{ inputs.username }}
+        ORBIT_PRESET: ${{ inputs.preset }}
         ORBIT_THEME: ${{ inputs.theme }}
+        ORBIT_BODY: ${{ inputs.body }}
+        ORBIT_SATELLITES: ${{ inputs.satellites }}
+        ORBIT_COLORS: ${{ inputs.colors }}
+        ORBIT_ORBITS: ${{ inputs.orbits }}
+        ORBIT_SKY: ${{ inputs.sky }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
       run: |
-        node "$ORBIT_ACTION_PATH/dist/src/cli.js" "$ORBIT_USERNAME" \
-          --theme "$ORBIT_THEME" --refresh --cache "$ORBIT_OUTPUT_DIR/.orbit-state" \
+        style=(--preset "$ORBIT_PRESET" --theme "$ORBIT_THEME" --body "$ORBIT_BODY" --satellites "$ORBIT_SATELLITES"
+          --colors "$ORBIT_COLORS" --orbits "$ORBIT_ORBITS" --sky "$ORBIT_SKY")
+        node "$ORBIT_ACTION_PATH/dist/src/cli.js" "$ORBIT_USERNAME" "${style[@]}" \
+          --refresh --cache "$ORBIT_OUTPUT_DIR/.orbit-state" \
           --output "$ORBIT_OUTPUT_DIR/orbit.svg"
-        node "$ORBIT_ACTION_PATH/dist/src/cli.js" "$ORBIT_USERNAME" \
-          --theme "$ORBIT_THEME" --static --cache "$ORBIT_OUTPUT_DIR/.orbit-state" \
+        node "$ORBIT_ACTION_PATH/dist/src/cli.js" "$ORBIT_USERNAME" "${style[@]}" \
+          --static --cache "$ORBIT_OUTPUT_DIR/.orbit-state" \
           --output "$ORBIT_OUTPUT_DIR/orbit-static.svg"
