@@ -1,5 +1,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { calculateOrbitState, renderScene, normalizeActivity, PRESETS, STYLE_CHOICES } from '../src/index.js';
+import { SATELLITES } from '../src/renderer/assets.generated.js';
+import { livery, LIVERY_NAMES, recolor } from '../src/renderer/liveries.js';
 
 await mkdir('examples/constellations', { recursive: true });
 for (const name of ['new', 'active', 'growing', 'veteran', 'extreme']) {
@@ -30,6 +32,11 @@ for (const [key, choices] of Object.entries(options) as [keyof typeof options, r
     await writeFile(`examples/styles/${key}-${value}.svg`, renderScene('mowhry', active,
       { theme: 'dark', [key]: value, animation: false }));
   gallery += `<h2>${titles[key]}</h2><div>${values.map(value => card(`${key}-${value}.svg`, `--${key} ${value}`)).join('')}</div>`;
+}
+// One craft per livery, for the README.
+for (const color of [...LIVERY_NAMES, 'ff8800']) {
+  const craft = recolor(SATELLITES.cubesat.tiers[2]!, livery(color === 'ff8800' ? '#ff8800' : color)).replace(/^<symbol[^>]*>|<\/symbol>$/g, '');
+  await writeFile(`examples/styles/swatch-${color}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="24" viewBox="0 0 34 24" shape-rendering="crispEdges">${craft}</svg>\n`);
 }
 await writeFile('examples/styles/index.html', `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Git Orbit — styles</title><style>body{margin:40px auto;max-width:1200px;padding:0 24px;background:#05070f;color:#d5deeb;font:16px system-ui}h1,h2{font-weight:500}h2{margin:48px 0 16px;font-size:20px}p{color:#8d9ab0}div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}figure{margin:0;border:1px solid #263247;border-radius:8px;overflow:hidden}img{width:100%;display:block}figcaption{padding:10px 14px;border-top:1px solid #263247}code{color:#99d5df}</style><h1>Git Orbit — styles</h1><p>Chaque option se combine avec les autres. Données simulées, même graine « mowhry ». « random » tire un choix à partir du pseudo.</p>${gallery}</html>\n`);
 console.log(`styles: ${presets.length} presets and one still per option value`);

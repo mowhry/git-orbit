@@ -9,6 +9,8 @@
 - Quatre nouveaux fonds, trois décors de ciel, et des orbites en tirets, en trait
   continu ou masquées.
 - Huit préréglages, et `random` pour un look tiré du pseudo.
+- README repensé : choix du look en images, installation en trois étapes, catalogue.
+  Le workflow de profil redessine l'image dès que le style est modifié.
 - Options disponibles dans la CLI, l'action GitHub et l'endpoint HTTP. Sans option, le
   rendu est inchangé.
 

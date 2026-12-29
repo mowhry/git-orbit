@@ -1,9 +1,11 @@
-# Copy this file to .github/workflows/orbit.yml in your profile repository.
 name: Grow my constellation
 
 on:
+  push:
+    branches: [main, master]
+    paths: ['.github/workflows/orbit.yml'] # Redraw as soon as you change your style.
   schedule:
-    - cron: '23 3 * * *'
+    - cron: '23 3 * * *' # And once a day; GitHub may start it a few hours late.
   workflow_dispatch:
 
 permissions:
@@ -25,12 +27,15 @@ jobs:
         with:
           username: ${{ github.repository_owner }}
           output-dir: output
-          # Optional: choose your style. See "Make it yours" in the README for every value.
-          # preset: interstellar
+          # ---- Your style ----
+          preset: classic
           # body: black-hole
           # satellites: ufo
           # colors: 'ff8800'
-      - name: Commit the constellation and its earned progress
+          # theme: midnight
+          # sky: nebula
+          # orbits: dashes
+      - name: Save the constellation
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
