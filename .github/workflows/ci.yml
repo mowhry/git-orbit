@@ -16,5 +16,6 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm run site
       - name: Check reproducible assets and examples
         run: npm run verify:generated

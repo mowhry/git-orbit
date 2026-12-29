@@ -5,5 +5,5 @@
     "outDir": "dist", "rootDir": ".", "declaration": true,
     "skipLibCheck": true, "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "studio/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts"]
 }

@@ -35,6 +35,8 @@
     "generate": "npm run build --silent && node dist/src/cli.js",
     "demo": "npm run build --silent && node dist/scripts/examples.js",
     "start": "npm run build --silent && node dist/src/server.js",
+    "site": "npm run build --silent && node scripts/build-site.mjs",
+    "studio": "npm run site --silent -- --serve",
     "test": "npm run build --silent && node --test dist/tests/*.test.js",
     "assets": "node scripts/build-assets.mjs",
     "verify:generated": "node scripts/verify-generated.mjs"

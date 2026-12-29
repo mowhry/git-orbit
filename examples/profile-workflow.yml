@@ -43,5 +43,6 @@ jobs:
           git add -- output/orbit.svg output/orbit-static.svg output/.orbit-state
           if ! git diff --cached --quiet; then
             git commit -m 'chore: grow my constellation'
+            git pull --rebase # You may have edited your README in the meantime.
             git push
           fi

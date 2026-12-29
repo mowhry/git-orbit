@@ -41,6 +41,11 @@ Liveries are in `src/renderer/liveries.ts`, backgrounds in `themes.ts`, skies in
 `sky.ts`, and presets in `src/style.ts`. The look without any option is the project's
 identity: it must stay byte-identical.
 
+The studio (`studio/`) runs the compiled engine in the browser, so everything reachable
+from `studio/studio.ts` must stay free of Node APIs; `npm run site` fails otherwise. New
+values appear there on their own. `npm run studio` serves it locally, and
+`.github/workflows/pages.yml` publishes it from `master`.
+
 After changing assets:
 
 ```sh
