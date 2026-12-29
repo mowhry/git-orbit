@@ -6,6 +6,8 @@
   link, and install or update it on GitHub. It runs the engine in the browser.
 - Links to the studio show a picture when shared, and the README line it gives links back to
   it, so that visitors of a profile can make their own.
+- Accounts with a trailing or double hyphen in their name are accepted, and organizations
+  get a clear message.
 - The profile workflow no longer fails when you edit your README while it is drawing.
 - Choose the central body: Earth, Moon, Mars, Jupiter, Saturn, an ice giant, a lava
   world, an alien world, a star, a black hole, a wormhole, or a pulsar, all animated.

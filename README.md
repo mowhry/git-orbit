@@ -11,7 +11,8 @@ they orbit: Earth, Mars, a black hole, a wormhole, and more.
 
 [![A black hole surrounded by golden probes](examples/presets/interstellar.svg)](https://mowhry.github.io/git-orbit/)
 
-Free, no server, no token to create: GitHub Actions redraws your image every day.
+Free, no server, no token to create: GitHub Actions redraws your image every day and
+commits it to your profile repository.
 
 ### [Design yours in the studio →](https://mowhry.github.io/git-orbit/)
 
@@ -52,7 +53,8 @@ Each preset is a complete style. Remember the name of the one you like.
 Two more: `classic` is the original Earth with its CubeSats, on a transparent background,
 and `random` draws a look from your username. It is yours, and it stays the same every day.
 
-*Previews use sample activity. Yours starts with the satellites you have earned.*
+*Previews use sample activity. Yours starts with the satellites you have earned. Work in
+private repositories is not counted.*
 
 ## 2. Add it to your profile
 
@@ -318,6 +320,9 @@ Quiet periods never remove the satellites you have earned.
 - **My change is not visible.** GitHub caches images. Wait a few minutes, then reload.
 - **My custom colour is ignored.** Put it in quotes. Without them, YAML reads `#ff8800` as
   a comment.
+- **I have fewer satellites than I expected.** Only commits, pull requests, and reviews in
+  public repositories count. GitHub does not show your private work to the workflow.
+- **Can an organization use it?** Not yet: only personal accounts are supported.
 - **I prefer a still image.** Use `output/orbit-static.svg`. Animations also stop for
   visitors who asked their system for reduced motion.
 - **Where is my progress stored?** In `output/.orbit-state/`. Keep that folder: it holds
@@ -444,7 +449,7 @@ been checked in Chromium and Firefox, and respect `prefers-reduced-motion`.
 Activity is collected through GitHub GraphQL, year by year from account creation.
 Commit, pull request, and review counts follow GitHub's contribution rules. Stars
 are collected from public repositories owned by the account. Private contributions
-depend on token permissions and profile visibility. Organization accounts are not
+depend on the permissions of the token; the default one cannot read them. Organization accounts are not
 currently supported.
 
 Activity is cached for 30 minutes. Temporary API failures and rate limits fall

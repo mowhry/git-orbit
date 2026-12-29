@@ -68,7 +68,7 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
       throw new GitHubError('GitHub returned invalid response data.', 'unavailable');
     if (body.errors?.length) {
       const types = body.errors.map(e => e.type);
-      if (types.includes('NOT_FOUND')) throw new GitHubError('GitHub user not found.', 'not_found');
+      if (types.includes('NOT_FOUND')) throw new GitHubError('No personal GitHub account has this name. Organizations are not supported.', 'not_found');
       if (types.includes('RATE_LIMITED')) throw new GitHubError('GitHub rate limit reached. Try again later.', 'rate_limited');
       // Never use partial GraphQL data, nor echo server messages which may include token details.
       throw new GitHubError('GitHub returned an incomplete response.', 'unavailable');
@@ -77,7 +77,7 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
     return body.data;
   }
   const account = await query<{ user: { createdAt: string } | null }>(ACCOUNT, {});
-  if (!account.user) throw new GitHubError('GitHub user not found.', 'not_found');
+  if (!account.user) throw new GitHubError('No personal GitHub account has this name. Organizations are not supported.', 'not_found');
   const windows = historyWindows(account.user.createdAt, now);
   let starsReceived = 0;
   let cursor: string | null = null;
