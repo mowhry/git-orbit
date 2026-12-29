@@ -1,3 +1,5 @@
+import type { StyleOptions } from './style.js';
+
 /** Normalized, cumulative activity. No GitHub response objects reach the renderer. */
 export interface GitHubActivity {
   commits: number;
@@ -28,8 +30,9 @@ export interface Satellite {
   variant: number;
 }
 
-export type Theme = 'transparent' | 'dark' | 'light';
-export interface RenderOptions { theme?: Theme; animation?: boolean }
+export type { Theme } from './renderer/themes.js';
+/** Style values are validated by the renderer; see STYLE_CHOICES for what each one accepts. */
+export interface RenderOptions extends StyleOptions { animation?: boolean }
 
 export interface ActivitySnapshot {
   version: 1;
