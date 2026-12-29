@@ -109,6 +109,10 @@ export const THEMES = {
 export type Theme = keyof typeof THEMES;
 export const THEME_NAMES = Object.keys(THEMES) as Theme[];
 
+export function horizon(theme: Theme): number {
+  return (THEMES[theme] as ThemeColors).horizon ?? 200;
+}
+
 export function background(theme: Theme): string {
   const { bg, scenery }: ThemeColors = THEMES[theme];
   return bg ? `<path fill="${bg}" d="M0 0h400v200H0z"/>${scenery?.() ?? ''}` : '';

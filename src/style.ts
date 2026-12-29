@@ -50,8 +50,14 @@ export const STYLE_CHOICES = {
 } satisfies Record<keyof StyleOptions, readonly string[]>;
 export const STYLE_KEYS = Object.keys(STYLE_CHOICES) as (keyof StyleOptions)[];
 
-const pick = <T>(username: string, key: string, values: readonly T[]): T =>
-  values[Math.floor(makeRng(`${username}:style:${key}`)() * values.length)]!;
+/**
+ * Every value gets its own seeded score and the best one wins. Unlike indexing into the
+ * list, adding a value later only moves the few users who draw the new one.
+ */
+export function pick<T extends string>(username: string, key: string, values: readonly T[]): T {
+  const score = (value: T): number => makeRng(`${username}:style:${key}:${value}`)();
+  return values.reduce((best, value) => score(value) > score(best) ? value : best);
+}
 
 /**
  * Validate user input and settle every option. Empty strings count as "not set" so that

@@ -29,7 +29,8 @@ Les dessins source sont dans `scripts/art/`, un fichier par astre ou par engin :
   `frame(0)` sert d'image statique, la bande PNG reste sous 40 ko et sous 6912 px.
 - **Engin** (`satellites/`) : exporte `led` et `draw(tier, r)` pour les quatre niveaux,
   sur une grille de 34 × 24. N'utilise que les couleurs `HULL` de `palette.mjs` : les
-  livrées les remplacent au rendu.
+  livrées les remplacent au rendu. Ajoute `directional = true` si l'engin a un avant,
+  dessiné vers la droite : il se retourne quand il repart vers la gauche.
 
 Ajoute ensuite le nom dans `scripts/build-assets.mjs`. Il apparaît alors dans l'aide,
 la validation, les tests et la galerie. N'utilise ni `Math.pow` ni `Math.exp` dans un

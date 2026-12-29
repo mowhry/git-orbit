@@ -1,6 +1,7 @@
 import { HULL } from '../palette.mjs';
 
 /** A polished ball trailing swept-back whips. Then: bigger with a third whip, paddles, gilded collar. */
+export const directional = true;
 export const led = [21, 6];
 export function draw(tier, r) {
   const { outline, bright, light, metal, shadow, panelLight, panel, panelDark, brass, gold, lamp } = HULL;

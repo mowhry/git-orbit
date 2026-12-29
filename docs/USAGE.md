@@ -44,8 +44,9 @@ node dist/src/cli.js mowhry --demo --preset random -o orbit.svg
 pas d'une exécution à l'autre. Le style n'a aucun effet sur la progression.
 
 Les mêmes noms servent d'entrées à l'action GitHub et de paramètres à l'endpoint HTTP.
-Une couleur s'écrit avec ou sans `#`. Sans `#`, garde les guillemets en YAML
-(`colors: 'ff8800'`) ; avec, encode-le en `%23` dans une URL.
+Une couleur s'écrit avec ou sans `#`. En YAML, garde toujours les guillemets
+(`colors: 'ff8800'` ou `colors: '#ff8800'`) : sans eux, `#` ouvre un commentaire et la
+couleur est ignorée. Dans une URL, encode `#` en `%23`.
 
 ## Progression
 

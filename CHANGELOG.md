@@ -6,7 +6,8 @@
   de lave, monde extraterrestre, étoile, trou noir, trou de ver et pulsar, tous animés.
 - Huit types d'engins à quatre niveaux, huit livrées, couleur hexadécimale libre et
   flottes mixtes.
-- Quatre nouveaux fonds, trois décors de ciel et trois tracés d'orbite, dont aucun.
+- Quatre nouveaux fonds, trois décors de ciel, et des orbites en tirets, en trait
+  continu ou masquées.
 - Huit préréglages, et `random` pour un look tiré du pseudo.
 - Options disponibles dans la CLI, l'action GitHub et l'endpoint HTTP. Sans option, le
   rendu est inchangé.

@@ -39,7 +39,7 @@ for (const name of bodyNames) {
 const satellites = {};
 const known = new Set(Object.values(HULL));
 for (const name of satelliteNames) {
-  const { led, draw } = await import(`./art/satellites/${name}.mjs`);
+  const { led, draw, directional = false } = await import(`./art/satellites/${name}.mjs`);
   const tiers = [];
   for (let tier = 1; tier <= 4; tier++) {
     let body = '';
@@ -52,7 +52,7 @@ for (const name of satelliteNames) {
     const id = name === 'cubesat' ? `tier-${tier}` : `${name}-${tier}`;
     tiers.push(await asset(`satellites/${id}`, `satellite-${id}`, 34, 24, body));
   }
-  satellites[name] = { led, tiers };
+  satellites[name] = { led, directional, tiers };
 }
 
 const effects = await asset('effects/star', 'star', 7, 7, rect(3, 0, 1, 7, 'currentColor') + rect(0, 3, 7, 1, 'currentColor') + rect(2, 2, 3, 3, 'currentColor'))
@@ -68,7 +68,11 @@ export interface BodyArt {
   solid: boolean;
   symbol: string; dataUri: string;
 }
-export interface SatelliteArt { led: number[]; tiers: string[] }
+export interface SatelliteArt {
+  led: number[]; tiers: string[];
+  /** Drawn flying to the right, and mirrored while it travels left. */
+  directional: boolean;
+}
 export const HULL = ${JSON.stringify(HULL)};
 export const EFFECTS = ${JSON.stringify(effects)};
 export const BODIES: Record<typeof BODY_NAMES[number], BodyArt> = {

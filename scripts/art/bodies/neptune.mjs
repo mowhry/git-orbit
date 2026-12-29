@@ -35,7 +35,7 @@ const globe = index => sphere(0, ({ x, y, nx, ny, z, light, shade }) => {
 
 export function frame(index) {
   const body = globe(index);
-  return Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => {
+  const rows = Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => {
     const dx = x - 47.5, dy = y - 35.5, planet = body[y][x - 12] ?? null;
     const u = dx * Math.cos(TILT) - dy * Math.sin(TILT), v = (dx * Math.sin(TILT) + dy * Math.cos(TILT)) / 0.24;
     if (planet && v < 0) return planet;
@@ -45,4 +45,7 @@ export function frame(index) {
     const arc = (Math.atan2(v, u) / (2 * Math.PI) * 4 - index / frameCount * 2 + 4) % 1;
     return arc < 0.12 ? '#f2fcff' : arc < 0.3 ? '#b4defa' : '#7ea6ec';
   }));
+  // A dark contour keeps the pale arcs visible on light pages.
+  return rows.map((row, y) => row.map((color, x) => color
+    ?? (row[x - 1] || row[x + 1] || rows[y - 1]?.[x] || rows[y + 1]?.[x] ? '#1a1f52' : null)));
 }

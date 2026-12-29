@@ -4,7 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { calculateOrbitState, PRESETS, renderScene, resolveStyle, STYLE_CHOICES } from '../src/index.js';
 import { SATELLITES } from '../src/renderer/assets.generated.js';
 import { livery, LIVERIES, recolor } from '../src/renderer/liveries.js';
-import { craftStyle, STYLE_KEYS, type StyleOptions } from '../src/style.js';
+import { heading } from '../src/renderer/scene.js';
+import { createSatellites, ORBITS, position, TAU } from '../src/renderer/orbit.js';
+import { craftStyle, pick, STYLE_KEYS, type StyleOptions } from '../src/style.js';
 
 const activity = { commits: 800, pullRequests: 50, reviews: 120, starsReceived: 75, accountAgeDays: 1800, currentStreak: 12 };
 const state = calculateOrbitState(activity);
@@ -100,4 +102,41 @@ test('the GitHub Action exposes every style option and forwards it', async () =>
     assert.ok(action.includes(`ORBIT_${key.toUpperCase()}: \${{ inputs.${key} }}`));
     assert.ok(action.includes(`--${key} "$ORBIT_${key.toUpperCase()}"`));
   }
+  assert.equal(action.split('"${style[@]}"').length - 1, 2, 'animated and static images share the style');
+});
+
+test('adding a value later leaves almost every random look alone', () => {
+  const values = STYLE_CHOICES.body.filter(value => value !== 'random');
+  let moved = 0;
+  for (let i = 0; i < 1000; i++) {
+    const before = pick(`user-${i}`, 'body', values), after = pick(`user-${i}`, 'body', [...values, 'brand-new']);
+    if (after === before) continue;
+    assert.equal(after, 'brand-new'); moved++;
+  }
+  assert.ok(moved > 30 && moved < 130, `${moved} of 1000 moved`);
+});
+
+test('craft with a front always face the way they travel', () => {
+  for (const s of createSatellites('mowhry', full)) {
+    const { facing, flips } = heading(s);
+    const x = (t: number) => {
+      const { rx, ry, tilt, direction } = ORBITS[s.orbitIndex]!, angle = s.angle + direction * TAU * t, r = tilt * Math.PI / 180;
+      return Math.cos(angle) * rx * Math.cos(r) - Math.sin(angle) * ry * Math.sin(r);
+    };
+    assert.equal(Math.round(x(0) + 200), position(s.orbitIndex, s.angle).x);
+    assert.ok(flips[0] >= 0 && flips[1] <= 1);
+    for (let i = 0; i < 200; i++) {
+      const t = (i + .5) / 200;
+      if (flips.some(flip => Math.abs(t - flip) < .005)) continue;
+      assert.equal(Math.sign(x(t + 1e-5) - x(t)), t > flips[0] && t < flips[1] ? -facing : facing, `craft ${s.id} at ${t}`);
+    }
+  }
+  assert.match(renderScene('mowhry', state, { satellites: 'rocket' }), /\.face-0\{animation:face-0 [\d.]+s step-end infinite\}/);
+  assert.doesNotMatch(renderScene('mowhry', state), /face-/);
+});
+
+test('stars stop at the synthwave horizon', () => {
+  const field = still({ theme: 'synthwave' }).split('data-layer')[0]!;
+  const rows = [...field.matchAll(/<g opacity="[\d.]+"><(?:rect|use)[^>]* y="(\d+)"/g)].map(match => Number(match[1]));
+  assert.ok(rows.length > 10 && Math.max(...rows) < 170);
 });

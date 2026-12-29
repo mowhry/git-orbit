@@ -7,17 +7,30 @@ import { livery, recolor } from './liveries.js';
 import { sky } from './sky.js';
 import { stars } from './stars.js';
 import { escapeXml } from './svg.js';
-import { background, THEMES } from './themes.js';
+import { background, horizon, THEMES } from './themes.js';
 
 type Craft = Satellite & { type: SatelliteType; color: string };
 
-function motion(s: Satellite, activity: number): string {
+function motion(s: Craft, activity: number): string {
   const frames = Array.from({ length: 65 }, (_, i) => {
     const { x, y } = position(s.orbitIndex, s.angle + ORBITS[s.orbitIndex]!.direction * TAU * i / 64);
     return `${(i * 100 / 64).toFixed(4)}%{transform:translate(${x}px,${y}px)}`;
   }).join('');
   const duration = (1 / s.speed / (1 + activity * .06)).toFixed(2);
-  return `@keyframes orbit-${s.id}{${frames}}.flight-${s.id}{animation:orbit-${s.id} ${duration}s linear infinite}`;
+  const turn = SATELLITES[s.type].directional ? heading(s) : undefined;
+  return `@keyframes orbit-${s.id}{${frames}}.flight-${s.id}{animation:orbit-${s.id} ${duration}s linear infinite}${turn
+    // Stepped, so the craft turns around at once instead of being squashed flat.
+    ? `@keyframes face-${s.id}{0%,100%{transform:scaleX(${turn.facing})}${turn.flips.map((t, i) =>
+      `${(t * 100).toFixed(3)}%{transform:scaleX(${i ? turn.facing : -turn.facing})}`).join('')}}.face-${s.id}{animation:face-${s.id} ${duration}s step-end infinite}` : ''}`;
+}
+
+/** Which way a craft first travels on screen (1 right, -1 left), and when in its lap that reverses. */
+export function heading({ orbitIndex, angle }: Pick<Satellite, 'orbitIndex' | 'angle'>): { facing: 1 | -1; flips: [number, number] } {
+  const { rx, ry, tilt, direction } = ORBITS[orbitIndex]!, rotation = tilt * Math.PI / 180;
+  // On a tilted ellipse x = A cos(angle + shift): it turns back twice, half a lap apart.
+  const at = direction * (angle + Math.atan2(ry * Math.sin(rotation), rx * Math.cos(rotation)));
+  const lap = ((at / TAU) % 1 + 1) % 1, first = lap < .5 ? .5 - lap : 1 - lap;
+  return { facing: lap < .5 ? -1 : 1, flips: [first, first + .5] };
 }
 
 /** Symbol id of a sprite. Classic CubeSats keep the ids they have always had. */
@@ -39,14 +52,14 @@ function sprites(crafts: Craft[]): string {
 
 function satellite(s: Craft, state: OrbitState, animate: boolean): string {
   const p = position(s.orbitIndex, s.angle);
-  const accents = livery(s.color).leds, [ledX, ledY] = SATELLITES[s.type].led;
+  const accents = livery(s.color).leds, { led: [ledX, ledY], directional } = SATELLITES[s.type];
   const led = state.activityLevel > 1 ? (s.color === 'classic' ? '#a8f2de' : accents[0]) : accents[s.variant];
-  return `<g class="flight-${s.id}" transform="translate(${p.x} ${p.y})"><g transform="translate(-17 -12)">
+  return `<g class="flight-${s.id}" transform="translate(${p.x} ${p.y})">${directional ? `<g class="face-${s.id}" transform="scale(${heading(s).facing} 1)">` : ''}<g transform="translate(-17 -12)">
 <use href="#${spriteId(s)}" width="34" height="24"/>
 <rect x="${ledX}" y="${ledY}" width="1" height="1" fill="${led}"${animate ? ' class="led"' : ''}/>
 ${s.variant === 1 && s.type === 'cubesat' ? '<rect x="13" y="14" width="1" height="2" fill="#e8bd73"/>' : ''}
 ${animate && state.activityLevel >= 2 && s.id % 3 === 0 ? `<use href="#signal" x="18" y="0" width="6" height="6" color="${led}" opacity="0" class="radio" style="animation-delay:-${s.id}s"/>` : ''}
-</g></g>`;
+</g>${directional ? '</g>' : ''}</g>`;
 }
 
 function communications(satellites: Satellite[], level: number, activity: number, color: string): string {
@@ -99,7 +112,7 @@ ${bodyMotion(style.body)}
 <title id="title">${escapeXml(username)}'s Git Orbit</title><desc id="desc">A pixel-art ${BODIES[style.body].label} with ${state.satelliteCount} satellites across ${state.orbitCount} orbital layers, grown from GitHub activity.</desc>
 <defs>${BODIES[style.body].symbol}${sprites(satellites)}${EFFECTS}${orbitIndices.map(frontClipPath).join('')}</defs>
 ${animation}${background(theme)}${sky(username, style.sky, theme, animate)}
-${stars(username, state.starDensity, animate)}
+${stars(username, state.starDensity, animate, horizon(theme))}
 ${paths.join('')}
 <g data-layer="back">${vehicles}</g>
 ${animate ? communications(satellites, state.communicationLevel, state.activityLevel, livery(satellites[0]!.color).leds[0]) : ''}

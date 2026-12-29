@@ -1,6 +1,7 @@
 import { HULL } from '../palette.mjs';
 
 /** Retro rocket flying to the right: livery nose and fins, porthole, and a flame that grows by tier. */
+export const directional = true;
 export const led = [12, 12];
 export function draw(tier, r) {
   const { outline, bright, metal, shadow, panelLight, panel, panelDark, gold, lamp, glow } = HULL;
