@@ -52,6 +52,7 @@ test('progression can be tuned independently of the renderer', () => {
   assert.equal(s.satelliteCount, 2); assert.equal(s.orbitCapacity, 2);
   assert.throws(() => calculateOrbitState(zero, { ...DEFAULT_CONFIG, satelliteThresholds: [0, 50, 10] }));
   assert.throws(() => calculateOrbitState(zero, { ...DEFAULT_CONFIG, maxSatellites: 22 }));
+  assert.throws(() => calculateOrbitState(zero, { ...DEFAULT_CONFIG, maxSatellites: 14 }), /only have 8 places: raise satellitesPerOrbit/);
 });
 test('inactivity and restricted visibility preserve previously earned hardware', () => {
   const previous = { ...zero, commits: 9000, reviews: 300, currentStreak: 30 };

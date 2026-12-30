@@ -47,10 +47,12 @@ export function validateConfig(config: ProgressionConfig): void {
     if (!Number.isFinite(n) || n < 0) throw new Error('Score weights must be finite and nonnegative.');
   }
   if (![config.maxSatellites, config.satellitesPerOrbit, config.maxOrbits].every(n => Number.isInteger(n) && n > 0)
-    || config.maxSatellites > 21 || config.maxOrbits > 4 || config.satellitesPerOrbit > 6
-    || config.maxSatellites > config.maxOrbits * config.satellitesPerOrbit) {
+    || config.maxSatellites > 21 || config.maxOrbits > 4 || config.satellitesPerOrbit > 6) {
     throw new Error('Layout supports up to 21 satellites, 4 orbits and 6 satellites per orbit.');
   }
+  const places = config.maxOrbits * config.satellitesPerOrbit;
+  if (config.maxSatellites > places)
+    throw new Error(`maxSatellites is ${config.maxSatellites}, but the orbits only have ${places} places: raise satellitesPerOrbit (up to 6) or maxOrbits (up to 4).`);
 }
 
 export function calculateOrbitState(input: GitHubActivity, config = DEFAULT_CONFIG): OrbitState {

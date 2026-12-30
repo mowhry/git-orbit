@@ -11,6 +11,8 @@
   points or more show fewer satellites than before. Points do not change, and the first 8
   satellites arrive at the same time as before.
 - Satellites are spread over the four orbits sooner, two on each.
+- Command line: a `--config` file that allows more than 8 satellites must now set
+  `satellitesPerOrbit` and `satelliteThresholds` too.
 
 ## 1.3.0 — 2026-12-30
 
