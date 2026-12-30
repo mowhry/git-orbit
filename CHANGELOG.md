@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 2026-12-30
+
+- The profile workflow no longer fails when you edit your README while it saves the image: it
+  tries again. To get this on an existing profile, copy your workflow again from the studio.
+
 ## 1.4.0 — 2026-12-30
 
 - **New: the mothership.** From 2,500 points, your activity builds one great ship, section by

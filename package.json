@@ -1,6 +1,6 @@
 {
   "name": "git-orbit",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Pick your world and watch your GitHub activity orbit it: animated pixel art for your profile",
   "license": "MIT",
