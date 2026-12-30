@@ -4,6 +4,8 @@ import { BODIES, SATELLITES } from '../src/renderer/assets.generated.js';
 import { livery, recolor } from '../src/renderer/liveries.js';
 import { renderScene } from '../src/renderer/scene.js';
 import { STYLE_CHOICES } from '../src/style.js';
+import type { OrbitState } from '../src/types.js';
+import { readActivity, type Reading } from './activity.js';
 import { actionsUrl, choose, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, newRepositoryUrl, OPTIONS,
   PRESET_NAMES, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, WORKFLOW_PATH, type Option, type Preset, type Selection, type Stage } from './model.js';
 
@@ -25,19 +27,24 @@ const LABELS: Record<string, string> = { neptune: 'Ice giant', lava: 'Lava world
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const label = (value: string): string => LABELS[value] ?? (value[0]!.toUpperCase() + value.slice(1)).replaceAll('-', ' ');
 
-let { username, selection } = fromHash(location.hash);
-let stage: Stage = 'active';
+let { username, guest, selection } = fromHash(location.hash);
+let stage: Stage | 'mine' = 'active';
+/** Real activity of the account on screen; undefined while it is being read. */
+let reading: Reading | undefined;
+/** The visitor chose what to preview since the name changed: leave that choice alone. */
+let picked = false;
 let profile: Profile = { state: 'none' };
 let template = '', templateFailed = false;
 /** The look whose workflow was committed during this visit. */
 let added = '';
 let custom = '#ff8800';
 
-/** The name that seeds the scene: the typed one as soon as it is valid. */
-function owner(): string | undefined {
-  try { return validateUsername(username); } catch { return undefined; }
-}
-const seed = (): string => owner() ?? 'octocat';
+const valid = (name: string): string | undefined => { try { return validateUsername(name); } catch { return undefined; } };
+/** Whose install steps to show: the typed name, as soon as it is valid. */
+const owner = (): string | undefined => valid(username);
+/** Whose constellation to show: the same, or the account of a shared link. */
+const shown = (): string | undefined => owner() ?? (username ? undefined : valid(guest));
+const seed = (): string => shown() ?? 'octocat';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, properties: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), properties);
@@ -105,9 +112,8 @@ function build(): void {
     }
     form.append(group(option, ...TITLES[option], choices));
   }
-  $('stages').append(...Object.entries(STAGE_LABELS).map(([value, text]) => choice('stage', value, text)));
+  $('stages').append(choice('stage', 'mine', 'Yours'), ...Object.entries(STAGE_LABELS).map(([value, text]) => choice('stage', value, text)));
   $('pages').append(choice('page', 'dark', 'Dark page'), choice('page', 'light', 'Light page'));
-  check('stage', stage);
   check('page', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 }
 
@@ -166,7 +172,7 @@ function drawInstall(): void {
   $<HTMLInputElement>('username').setAttribute('aria-invalid', String(Boolean(username) && !name));
   steps.replaceChildren();
   if (!name) {
-    status.textContent = username ? 'That is not a valid GitHub username.' : 'Your install steps appear here. Your name is only used to look up your public profile repository, and nothing changes on GitHub until you commit.';
+    status.textContent = username ? 'That is not a valid GitHub username.' : 'Enter your GitHub username above to get your install steps. Nothing changes on GitHub until you commit.';
     return;
   }
   if (!template) {
@@ -212,18 +218,71 @@ function drawInstall(): void {
   }
 }
 
+/** Say whose activity is on screen, and how exact it is. */
+function drawSource(state: OrbitState): void {
+  const name = shown(), found = typeof reading === 'object' ? reading : undefined;
+  const mine = document.querySelector<HTMLInputElement>('input[name=stage][value=mine]')!;
+  mine.closest('label')!.hidden = !found;
+  mine.nextElementSibling!.textContent = owner() ? 'Yours' : name ?? '';
+  check('stage', stage);
+  const atLeast = found?.source === 'minimum' ? 'at least ' : '';
+  const satellites = `${state.satelliteCount} ${state.satelliteCount === 1 ? 'satellite' : 'satellites'}`;
+  const message = username && !owner() ? 'That is not a valid GitHub username.'
+    : !name ? 'Sample activity. Enter your username to see yours.'
+    : !reading ? 'Reading the public activity of this account…'
+      : reading === 'missing' ? `GitHub has no personal account named ${name}.`
+        : !found ? `The activity of ${name} could not be read right now, so this is a sample. ${owner() ? 'The image on your profile uses exact figures.' : 'Enter your username to see yours.'}`
+          : stage !== 'mine' ? 'Sample activity, to see how a constellation grows.'
+            : !owner() ? `This is the constellation of ${name}: ${atLeast}${satellites}. Enter your username to see yours.`
+              : found.source === 'profile' ? `Your constellation, with the activity saved on your profile: ${satellites}.`
+                : `Your constellation, estimated from public activity: ${atLeast}${satellites}. The image on your profile uses exact figures.`;
+  // Screen readers announce this line each time it is written.
+  if ($('source').textContent !== message) $('source').textContent = message;
+}
+
+let activityRequest: AbortController | undefined;
+let pause: ReturnType<typeof setTimeout> | undefined;
+const known = new Map<string, Reading>();
+/** Show the real constellation as soon as a name is known. */
+function readShown(delay: number, retry = false): void {
+  activityRequest?.abort();
+  clearTimeout(pause);
+  const name = shown(), request = activityRequest = new AbortController();
+  const finish = (result: Reading): void => { reading = result; if (!picked && typeof result === 'object') stage = 'mine'; };
+  reading = undefined;
+  if (!retry) { picked = false; stage = 'active'; }
+  if (!name) return;
+  if (known.has(name)) { finish(known.get(name)!); return; }
+  pause = setTimeout(async () => {
+    const limit = setTimeout(() => request.abort(), 12000);
+    const result = await readActivity(name, url => fetch(url, { signal: request.signal }), new Date().toISOString().slice(0, 10));
+    clearTimeout(limit);
+    if (activityRequest !== request) return;
+    if (result !== 'unavailable' && !(typeof result === 'object' && result.source === 'minimum')) known.set(name, result);
+    finish(result);
+    drawConstellation();
+  }, delay);
+}
+
 let preview = 0;
-let saving: ReturnType<typeof setTimeout> | undefined;
-function draw(): void {
-  const style = current(selection), state = calculateOrbitState(STAGES[stage]);
-  // Browsers limit how often the address may change, and dragging the colour picker draws many times a second.
-  clearTimeout(saving);
-  saving = setTimeout(() => history.replaceState(null, '', toHash(username, selection)), 200);
-  drawChoices();
-  drawInstall();
+/** The large picture and the line about it. The install steps, and the focus in them, stay in place. */
+function drawConstellation(): void {
+  const style = current(selection), found = typeof reading === 'object' ? reading.activity : STAGES.active;
+  const state = calculateOrbitState(stage === 'mine' ? found : STAGES[stage]);
+  drawSource(state);
   cancelAnimationFrame(preview);
   preview = requestAnimationFrame(() => void show($('preview'), renderScene(seed(), state, { ...style }),
     `${label(style.body)} with ${state.satelliteCount} ${state.satelliteCount === 1 ? 'satellite' : 'satellites'}, preview`));
+}
+
+let saving: ReturnType<typeof setTimeout> | undefined;
+function draw(): void {
+  // Browsers limit how often the address may change, and dragging the colour picker draws many times a second.
+  clearTimeout(saving);
+  saving = setTimeout(() => history.replaceState(null, '', toHash(username, selection, guest)), 200);
+  drawChoices();
+  drawInstall();
+  drawConstellation();
   drawScenes();
 }
 
@@ -276,7 +335,7 @@ function toast(message: string): void {
 async function copyText(what: string): Promise<void> {
   if (what === 'workflow' && !template) { toast('The workflow is still loading'); return; }
   const [text, done] = what === 'readme' ? [README_LINE, 'Line copied']
-    : what === 'link' ? [STUDIO_URL + toHash(username, selection), 'Link copied']
+    : what === 'link' ? [STUDIO_URL + toHash('', selection, shown()), 'Link copied. Paste it anywhere.']
       : [workflow(template, owner() ?? '', selection, defaultBranch()), 'Workflow copied'];
   try { await navigator.clipboard.writeText(text); toast(done); } catch {
     // Clipboard refused: show the text itself, already selected.
@@ -294,15 +353,15 @@ narrow.addEventListener('change', place);
 
 place();
 build();
-draw();
 lookUp(0);
-drawInstall();
+readShown(0);
+draw();
 
 $('options').addEventListener('submit', event => event.preventDefault());
 document.addEventListener('change', event => {
   const input = event.target as HTMLInputElement;
   if (input.type !== 'radio') return;
-  if (input.name === 'stage') stage = input.value as Stage;
+  if (input.name === 'stage') { stage = input.value as Stage | 'mine'; picked = true; }
   else if (input.name === 'page') { $('preview').dataset.page = input.value; return; }
   else if (input.name === 'preset') selection = { preset: input.value as Preset, overrides: {} };
   else selection = choose(selection, input.name as Option, input.value === 'custom' ? custom : input.value);
@@ -314,11 +373,16 @@ $('custom').addEventListener('input', event => {
 });
 $('username').addEventListener('input', event => {
   username = (event.target as HTMLInputElement).value.trim().replace(/^@/, '');
-  lookUp(600);
+  lookUp(700);
+  readShown(700);
   draw();
 });
 $('surprise').addEventListener('click', () => { selection = surprise(Math.random); draw(); });
-$('jump').addEventListener('click', () => { $('install').scrollIntoView(); $('username').focus({ preventScroll: true }); });
+$('jump').addEventListener('click', () => {
+  if (!owner()) { scrollTo(0, 0); $('username').focus(); return; }
+  $('install').scrollIntoView();
+  $('steps').querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+});
 document.addEventListener('click', event => {
   // A radio that is already checked sends no "change": clicking the current look again restores it.
   const input = event.target as HTMLInputElement;
@@ -331,13 +395,15 @@ document.addEventListener('click', event => {
 });
 // Coming back from GitHub is the moment the repository or the file may have appeared.
 addEventListener('focus', () => {
+  if (reading === 'unavailable') { readShown(0, true); drawConstellation(); }
   if (profile.state === 'missing' || profile.state === 'unknown' || (profile.state === 'ready' && !(profile.installed && profile.readme))) lookUp(0, true);
 });
 addEventListener('hashchange', () => {
   clearTimeout(saving);
-  ({ username, selection } = fromHash(location.hash));
+  ({ username, guest, selection } = fromHash(location.hash));
   $<HTMLInputElement>('username').value = username;
   lookUp(0);
+  readShown(0);
   draw();
 });
 $<HTMLInputElement>('username').value = username;

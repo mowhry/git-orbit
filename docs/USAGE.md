@@ -119,7 +119,7 @@ An image error returns a valid SVG with HTTP 200, `Cache-Control: no-store`, and
   public; never put a private access token in the README URL.
 - **Automatic commit rejected**: check `permissions: contents: write` and the branch
   protection rules.
-- **Action not found**: the profile workflow references `mowhry/git-orbit@master`. The
+- **Action not found**: the profile workflow references `mowhry/git-orbit@v1`. The
   source repository must be accessible from that workflow.
 - **Outdated image**: GitHub caches images; see
   [its Camo documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls).

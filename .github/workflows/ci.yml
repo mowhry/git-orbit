@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: mowhry/git-orbit@master
+      - uses: mowhry/git-orbit@v1
         with:
           username: octocat
           preset: interstellar

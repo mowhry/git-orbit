@@ -1,0 +1,58 @@
+# Publishes the version written in package.json: the release, the v1 tag that profiles use, and
+# the studio, together, so that the studio never offers an option that v1 does not have yet.
+# Requires Settings > Pages > Source: GitHub Actions.
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - name: Publish the version and move the major tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          published=$(git ls-remote origin "refs/tags/v$version" | cut -f1)
+          if [ "$published" = "$GITHUB_SHA" ] && gh release view "v$version" > /dev/null 2>&1; then
+            echo "$version is already published from this commit: only the studio is published again."
+            exit 0
+          elif [ -n "$published" ] && [ "$published" != "$GITHUB_SHA" ]; then
+            echo "::error::$version is already published from another commit. Set the next version in package.json."
+            exit 1
+          fi
+          node scripts/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"
+          git push --force origin "$GITHUB_SHA:refs/tags/v${version%%.*}"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Git Orbit $version" --notes-file "$RUNNER_TEMP/notes.md"
+  studio:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -31,11 +31,18 @@ button.quiet { min-height: 0; padding: 4px 0; border: 0; background: none; color
 
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-.bar > button { margin-left: auto; }
-.segments { display: flex; }
+.bar > #surprise { margin-left: auto; }
+.bar > button + button { margin-left: -8px; }
+.who { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; }
+.who .field { flex: 0 1 240px; }
+.who .note { flex: 1 1 240px; min-height: 42px; align-content: center; }
+.segments { display: flex; max-width: 100%; }
 .segments .choice { padding: 7px 12px; border: 1px solid var(--line); font-size: 14px; }
+.segments .choice:first-of-type { min-width: 0; }
+.segments .name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .segments .choice + .choice { margin-left: -1px; }
 .choice { position: relative; cursor: pointer; }
+.choice[hidden] { display: none; }
 .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .choice:has(:checked) { border-color: var(--accent); color: var(--accent); z-index: 1; }
 .choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; }
@@ -93,7 +100,8 @@ dialog textarea { width: 100%; padding: 12px; border: 1px solid var(--line); bac
   .stage { display: contents; }
   .preview { position: sticky; top: 0; z-index: 5; height: var(--preview); aspect-ratio: auto; margin: 0 -16px; border-width: 1px 0; flex: none; }
   .preview img { width: auto; height: 100%; margin: 0 auto; }
-  .bar > button { margin-left: 0; }
+  .bar { gap: 8px; }
+  .bar > #surprise, .bar > button + button { margin-left: 0; }
   #jump { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }

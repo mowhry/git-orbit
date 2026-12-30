@@ -8,25 +8,43 @@ This repository holds the engine, the action, and the studio. It does not draw a
 constellation: each profile repository runs its own workflow and keeps its own `output/`
 folder, including `mowhry/mowhry`.
 
-## Merging to `master` publishes
+## Publishing a version
 
-Profiles use `mowhry/git-orbit@master`, so a merge reaches everyone at their next daily run.
-Before merging, check that CI is green:
+Profiles use `mowhry/git-orbit@v1`. Merging to `master` changes nothing for them, nor for the
+studio. Profiles installed before 1.1.0 may still say `@master` and get every merge at their
+next run, so keep `master` working. To publish what is on `master`:
+
+1. In the pull request, set the new version in `package.json` and `package-lock.json`
+   (`npm version 1.2.0 --no-git-tag-version`), and describe it in `CHANGELOG.md` under
+   `## 1.2.0`.
+2. Merge it, then open **Actions → Release → Run workflow** on `master`.
+
+The workflow tests the code, creates the GitHub release, moves the `v1` tag, and publishes the
+studio. Profiles get the new version at their next daily run. If the workflow fails, run it
+again: on the same commit, it only does what is missing.
+
+If the new version is broken, move `v1` back to the previous release:
+
+```sh
+git fetch --tags --force
+git push --force origin 'v1.1.0^{commit}:refs/tags/v1'
+```
+
+The studio keeps offering what the broken version added. Fix or revert it on `master`, then
+release a new version to bring both back in step.
+
+Within `v1`, do not rename or remove an option, a value, or a saved counter: existing
+workflows and `output/.orbit-state/` files must keep working.
+
+## Checks
+
+**Test Git Orbit** (`ci.yml`) runs on every push and pull request:
 
 | Job | What it checks |
 | --- | --- |
 | `test` | Build, tests, studio build, and reproducible assets and examples |
 | `this-action` | The action of the branch, on live data |
-| `published-action` | The action on `master`, as profiles use it today |
-
-Do not rename or remove an option, a value, or a saved counter: existing workflows and
-`output/.orbit-state/` files must keep working.
-
-## Workflows
-
-- **Test Git Orbit** (`ci.yml`) runs on every push and pull request.
-- **Publish the studio** (`pages.yml`) runs on `master` when the studio or the engine
-  changes. It can also be started with **Run workflow**.
+| `published-action` | The action at `v1`, as profiles use it today |
 
 ## Repository settings
 
