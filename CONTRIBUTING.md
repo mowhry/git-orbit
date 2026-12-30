@@ -38,7 +38,8 @@ counters or statistics panels to constellations.
 
 Rendering must be deterministic. Every variation uses the username as its seed, never
 `Math.random()`. Stars do not create satellites, inactivity does not remove earned
-hardware, and the cap stays at 21 satellites.
+hardware, and the cap stays at 8 satellites: the mothership (`scripts/art/mothership.mjs`)
+and the moons (`moons.mjs`, which needs the colours of every new body) show what comes after.
 
 Source drawings live in `scripts/art/`, one file per body or spacecraft:
 

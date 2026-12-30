@@ -81,14 +81,39 @@ test('reviewed example SVGs remain byte-identical to the renderer', async () => 
 
 test('everything moves on one clock, so that browsers redraw the image as rarely as possible', () => {
   for (const activityLevel of [0, 1, 2, 3]) for (const body of ['earth', 'saturn', 'sun', 'pulsar']) {
-    const svg = renderScene('mowhry', { satelliteCount: 21, orbitCount: 4, orbitCapacity: 6, satelliteTier: 4, starDensity: 5, activityLevel, communicationLevel: 3, score: 0 },
+    const svg = renderScene('mowhry', { satelliteCount: 21, orbitCount: 4, orbitCapacity: 6, satelliteTier: 4, starDensity: 5, activityLevel, communicationLevel: 3, score: 0, mothershipLevel: 8, moonCount: 3 },
       { body, sky: 'meteors', satellites: 'mixed' });
     const rules = [...svg.matchAll(/animation:([\w-]+) ([\d.]+)s (steps\((\d+),end\)|\S+)/g)];
     assert.ok(rules.length > 25);
     for (const [rule, name, duration, timing, steps] of rules) {
-      assert.match(timing!, /^(steps\(\d+,end\)|step-end)$/, rule);
+      // Without a timing of its own, an animation must give a stepped one to each of its frames.
+      if (timing!.startsWith('infinite')) {
+        const frames = svg.match(new RegExp(`@keyframes ${name}\\{((?:[^{}]+\\{[^}]*\\})+)\\}`))![1]!.match(/[^{}]+\{[^}]*\}/g)!.filter(frame => !frame.startsWith('to{'));
+        assert.ok(frames.length > 4);
+        for (const frame of frames) assert.match(frame, /animation-timing-function:(steps\(\d+,end\)|step-end)\}/, rule);
+      } else assert.match(timing!, /^(steps\(\d+,end\)|step-end)$/, rule);
       assert.ok(Number.isInteger(Number(duration) * TICKS), rule);
       if (name!.startsWith('orbit-')) assert.equal(Number(duration) * TICKS / WAYPOINTS, Number(steps), rule);
     }
   }
+});
+
+test('the mothership grows section by section, and still images keep one ship in front of the world', () => {
+  const state = calculateOrbitState({ commits: 5000, pullRequests: 1500, reviews: 0, starsReceived: 0, accountAgeDays: 900 });
+  const draw = (mothershipLevel: number, animation: boolean) => renderScene('mowhry', { ...state, mothershipLevel }, { animation });
+  assert.doesNotMatch(draw(0, true), /ship-|mothership/);
+  let size = 0;
+  for (let level = 1; level <= 8; level++) {
+    const still = draw(level, false), moving = draw(level, true);
+    assert.ok(still.length > size, `level ${level} adds something`);
+    size = still.length;
+    assert.doesNotMatch(still, /<style|class="ship/);
+    assert.match(moving, /and a mothership/);
+    const ids = [...moving.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const [, id] of moving.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id), id);
+    for (const [, name] of moving.matchAll(/animation:([\w-]+) /g)) assert.ok(moving.includes(`@keyframes ${name}{`), name);
+  }
+  assert.throws(() => draw(9, true));
+  assert.throws(() => renderScene('mowhry', { ...state, moonCount: 4 }));
 });

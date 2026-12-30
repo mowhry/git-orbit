@@ -12,18 +12,23 @@ export interface ProgressionConfig {
   starThresholds: readonly number[];
   reviewThresholds: readonly number[];
   streakThresholds: readonly number[];
+  mothershipThresholds: readonly number[];
+  /** Pull requests needed for each moon. */
+  moonThresholds: readonly number[];
 }
 
 export const DEFAULT_CONFIG: ProgressionConfig = {
   weights: { commits: 1, pullRequests: 5, reviews: 3, privateContributions: 1 },
-  satelliteThresholds: [0, 50, 150, 300, 500, 750, 1000, 1350, 1800, 2400,
-    3100, 4000, 5100, 6400, 8000, 10000, 12500, 15500, 19000, 23000, 28000],
-  maxSatellites: 21, satellitesPerOrbit: 6, maxOrbits: 4,
+  satelliteThresholds: [0, 50, 150, 300, 500, 750, 1000, 1350],
+  // More would hide one another: past this point, moons and the mothership show the progress.
+  maxSatellites: 8, satellitesPerOrbit: 2, maxOrbits: 4,
   tierScoreThresholds: [0, 1800, 12000, 60000],
   tierPullRequestThresholds: [0, 25, 150, 750],
   starThresholds: [0, 10, 50, 100, 500, 1000],
   reviewThresholds: [0, 1, 20, 100],
   streakThresholds: [0, 3, 7, 30],
+  mothershipThresholds: [0, 2500, 5000, 9000, 16000, 25000, 45000, 70000, 100000],
+  moonThresholds: [0, 1, 100, 1500],
 };
 
 function level(value: number, thresholds: readonly number[]): number {
@@ -42,10 +47,12 @@ export function validateConfig(config: ProgressionConfig): void {
     if (!Number.isFinite(n) || n < 0) throw new Error('Score weights must be finite and nonnegative.');
   }
   if (![config.maxSatellites, config.satellitesPerOrbit, config.maxOrbits].every(n => Number.isInteger(n) && n > 0)
-    || config.maxSatellites > 21 || config.maxOrbits > 4 || config.satellitesPerOrbit > 6
-    || config.maxSatellites > config.maxOrbits * config.satellitesPerOrbit) {
+    || config.maxSatellites > 21 || config.maxOrbits > 4 || config.satellitesPerOrbit > 6) {
     throw new Error('Layout supports up to 21 satellites, 4 orbits and 6 satellites per orbit.');
   }
+  const places = config.maxOrbits * config.satellitesPerOrbit;
+  if (config.maxSatellites > places)
+    throw new Error(`maxSatellites is ${config.maxSatellites}, but the orbits only have ${places} places: raise satellitesPerOrbit (up to 6) or maxOrbits (up to 4).`);
 }
 
 export function calculateOrbitState(input: GitHubActivity, config = DEFAULT_CONFIG): OrbitState {
@@ -67,5 +74,7 @@ export function calculateOrbitState(input: GitHubActivity, config = DEFAULT_CONF
     starDensity: Math.min(5, level(activity.starsReceived, config.starThresholds)),
     communicationLevel: Math.min(3, level(activity.reviews, config.reviewThresholds)),
     activityLevel: Math.min(3, level(activity.currentStreak ?? 0, config.streakThresholds)),
+    mothershipLevel: Math.min(8, level(score, config.mothershipThresholds)),
+    moonCount: Math.min(3, level(activity.pullRequests, config.moonThresholds)),
   };
 }

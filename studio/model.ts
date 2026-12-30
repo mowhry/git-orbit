@@ -17,7 +17,7 @@ export const STAGES = {
   new: { commits: 0, pullRequests: 0, reviews: 0, starsReceived: 0, accountAgeDays: 1, currentStreak: 0 },
   active: { commits: 800, pullRequests: 50, reviews: 120, starsReceived: 75, accountAgeDays: 1800, currentStreak: 12 },
   growing: { commits: 4500, pullRequests: 200, reviews: 400, starsReceived: 250, accountAgeDays: 2800, currentStreak: 21 },
-  veteran: { commits: 22000, pullRequests: 900, reviews: 1400, starsReceived: 1800, accountAgeDays: 4200, currentStreak: 35 },
+  veteran: { commits: 38000, pullRequests: 2000, reviews: 1400, starsReceived: 1800, accountAgeDays: 4200, currentStreak: 35 },
 };
 export type Stage = keyof typeof STAGES;
 

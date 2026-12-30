@@ -6,7 +6,7 @@ for (const script of ['scripts/build-assets.mjs', 'node_modules/typescript/bin/t
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
-const paths = ['assets/earth', 'assets/bodies', 'assets/satellites', 'assets/effects',
+const paths = ['assets/earth', 'assets/bodies', 'assets/satellites', 'assets/effects', 'assets/mothership',
   'src/renderer/assets.generated.ts', 'examples/hero.svg', 'examples/constellations', 'examples/presets', 'examples/styles'];
 const result = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--', ...paths], { encoding: 'utf8' });
 if (result.error) throw result.error;

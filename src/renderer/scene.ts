@@ -4,6 +4,8 @@ import { createSatellites, orbitPath, position, frontClipPath, lapTime, ORBITS, 
 import { craftStyle, resolveStyle, type SatelliteType } from '../style.js';
 import { body, bodyMotion } from './body.js';
 import { livery, recolor } from './liveries.js';
+import { MAX_MOONS, moons } from './moons.js';
+import { mothership } from './mothership.js';
 import { sky } from './sky.js';
 import { stars } from './stars.js';
 import { escapeXml } from './svg.js';
@@ -90,7 +92,9 @@ export function renderScene(username: string, state: OrbitState, options: Render
     || !Number.isInteger(state.starDensity) || state.starDensity < 0 || state.starDensity > 5) {
     throw new Error('Invalid constellation state.');
   }
-  if (![state.activityLevel, state.communicationLevel].every(n => Number.isInteger(n) && n >= 0 && n <= 3))
+  if (![state.activityLevel, state.communicationLevel].every(n => Number.isInteger(n) && n >= 0 && n <= 3)
+    || !Number.isInteger(state.mothershipLevel) || state.mothershipLevel < 0 || state.mothershipLevel > 8
+    || !Number.isInteger(state.moonCount) || state.moonCount < 0 || state.moonCount > MAX_MOONS)
     throw new Error('Invalid constellation effects.');
   const animate = options.animation ?? true, style = resolveStyle(username, options);
   const { theme, orbits } = style;
@@ -100,23 +104,25 @@ export function renderScene(username: string, state: OrbitState, options: Render
   const paths = orbitIndices.map(i => orbitPath(i, orbits));
   const foreground = orbitIndices.map(i => `<g clip-path="url(#front-${i})">${paths[i]}${satellites
     .filter(s => s.orbitIndex === i).map(s => satellite(s, state, animate)).join('')}</g>`).join('');
+  const ship = mothership(state.mothershipLevel, animate);
+  const family = moons(state.moonCount, style.body, satellites.map(s => position(s.orbitIndex, s.angle)), animate);
   const animation = animate ? `<style>
 ${satellites.map(s => motion(s, state.activityLevel)).join('')}
-${bodyMotion(style.body)}
+${bodyMotion(style.body)}${ship.css}${family.css}
 @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.7}}.twinkle{animation:twinkle 11s steps(22,end) infinite}
 @keyframes led{0%,87.5%,100%{opacity:.85}90.625%{opacity:.3}}.led{animation:led 8s steps(2,end) infinite}
 @keyframes radio{0%,75%,100%{opacity:0}81.25%{opacity:.5}}.radio{animation:radio 16s steps(4,end) infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 400 200" role="img" aria-labelledby="title desc" shape-rendering="crispEdges" style="image-rendering:pixelated;color:${THEMES[theme].ink}">
-<title id="title">${escapeXml(username)}'s Git Orbit</title><desc id="desc">A pixel-art ${BODIES[style.body].label} with ${state.satelliteCount} satellites across ${state.orbitCount} orbital layers, grown from GitHub activity.</desc>
-<defs>${BODIES[style.body].symbol}${sprites(satellites)}${EFFECTS}${orbitIndices.map(frontClipPath).join('')}</defs>
+<title id="title">${escapeXml(username)}'s Git Orbit</title><desc id="desc">A pixel-art ${BODIES[style.body].label} with ${state.satelliteCount} satellites across ${state.orbitCount} orbital layers${state.moonCount ? `, ${state.moonCount} ${state.moonCount === 1 ? 'moon' : 'moons'}` : ''}${state.mothershipLevel ? ' and a mothership' : ''}, grown from GitHub activity.</desc>
+<defs>${BODIES[style.body].symbol}${sprites(satellites)}${EFFECTS}${orbitIndices.map(frontClipPath).join('')}${ship.defs}${family.defs}</defs>
 ${animation}${background(theme)}${sky(username, style.sky, theme, animate)}
 ${stars(username, state.starDensity, animate)}
 ${paths.join('')}
 <g data-layer="back">${vehicles}</g>
 ${animate ? communications(satellites, state.communicationLevel, state.activityLevel, livery(satellites[0]!.color).leds[0]) : ''}
-${body(style.body, animate)}
+${ship.back}${family.back}${body(style.body, animate)}${ship.front}${family.front}
 <g data-layer="front">${foreground}</g>
 </svg>\n`;
 }
