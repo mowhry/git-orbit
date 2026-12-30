@@ -10,18 +10,20 @@ folder, including `mowhry/mowhry`.
 
 ## Publishing a version
 
-Profiles use `mowhry/git-orbit@v1`. Merging to `master` changes nothing for them, nor for the
-studio. Profiles installed before 1.1.0 may still say `@master` and get every merge at their
-next run, so keep `master` working. To publish what is on `master`:
+**Merging a new version publishes it.** Profiles use `mowhry/git-orbit@v1`, and get it at their
+next daily run.
 
-1. In the pull request, set the new version in `package.json` and `package-lock.json`
-   (`npm version 1.2.0 --no-git-tag-version`), and describe it in `CHANGELOG.md` under
-   `## 1.2.0`.
-2. Merge it, then open **Actions → Release → Run workflow** on `master`.
+In the pull request, set the version in `package.json` and `package-lock.json`
+(`npm version 1.4.0 --no-git-tag-version`), and describe it in `CHANGELOG.md` under `## 1.4.0`.
+Once it is merged, the **Release** workflow tests the code, creates the GitHub release, moves the
+`v1` tag, and publishes the studio.
 
-The workflow tests the code, creates the GitHub release, moves the `v1` tag, and publishes the
-studio. Profiles get the new version at their next daily run. If the workflow fails, run it
-again: on the same commit, it only does what is missing.
+A merge that keeps the same version publishes nothing: neither profiles nor the studio change.
+Profiles installed before 1.1.0 may still say `@master` and get every merge at their next run, so
+keep `master` working.
+
+If a release fails, open **Actions → Release** and choose **Run workflow** on `master`: it only
+does what is missing.
 
 To list the version on GitHub Marketplace, open the release, choose **Edit**, and tick **Publish
 this Action to the GitHub Marketplace**. Only the owner of the repository can do it.
