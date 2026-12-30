@@ -20,7 +20,9 @@ test('stars and streaks never buy hardware', () => {
   assert.equal(s.satelliteCount, 1); assert.equal(s.satelliteTier, 1); assert.equal(s.score, 0);
   assert.equal(s.starDensity, 5); assert.equal(s.activityLevel, 3);
 });
-test('pull requests upgrade hardware; reviews enable communications', () => {
+test('pull requests upgrade hardware and bring moons; reviews enable communications', () => {
+  for (const [pullRequests, moons] of [[0, 0], [1, 1], [99, 1], [100, 2], [1499, 2], [1500, 3], [1e9, 3]])
+    assert.equal(calculateOrbitState({ ...zero, pullRequests: pullRequests! }).moonCount, moons);
   assert.equal(calculateOrbitState({ ...zero, pullRequests: 25 }).satelliteTier, 2);
   assert.equal(calculateOrbitState({ ...zero, reviews: 120 }).communicationLevel, 3);
 });
@@ -28,8 +30,9 @@ test('more cumulative activity cannot remove permanent progress', () => {
   let before = calculateOrbitState(zero);
   for (let n = 0; n < 100000; n += 73) {
     const s = calculateOrbitState({ ...zero, commits: n, pullRequests: n / 100, reviews: n / 10 });
-    assert.ok(s.satelliteCount >= before.satelliteCount && s.satelliteCount <= 12);
+    assert.ok(s.satelliteCount >= before.satelliteCount && s.satelliteCount <= 8);
     assert.ok(s.satelliteTier >= before.satelliteTier && s.satelliteTier <= 4);
+    assert.ok(s.moonCount >= before.moonCount && s.moonCount <= 3);
     assert.ok(s.mothershipLevel >= before.mothershipLevel && s.mothershipLevel <= 8);
     assert.ok(s.orbitCount >= before.orbitCount && s.orbitCount <= 4);
     before = s;
@@ -37,7 +40,7 @@ test('more cumulative activity cannot remove permanent progress', () => {
 });
 test('extreme values saturate, and progress continues after satellite cap', () => {
   const s = calculateOrbitState({ ...zero, commits: Number.MAX_VALUE });
-  assert.ok(Number.isFinite(s.score)); assert.equal(s.satelliteCount, 12); assert.equal(s.satelliteTier, 4); assert.equal(s.mothershipLevel, 8);
+  assert.ok(Number.isFinite(s.score)); assert.equal(s.satelliteCount, 8); assert.equal(s.satelliteTier, 4); assert.equal(s.mothershipLevel, 8);
   assert.equal(calculateOrbitState({ ...zero, commits: 50000 }).satelliteTier, 3);
   assert.equal(calculateOrbitState({ ...zero, commits: 60000 }).satelliteTier, 4);
   for (const [commits, level] of [[2499, 0], [2500, 1], [30000, 5], [99999, 7], [100000, 8]])
@@ -84,11 +87,12 @@ test('bad fixture metrics are rejected instead of generating malformed SVG', () 
     assert.throws(() => normalizeActivity({ ...zero, commits: n }));
 });
 
-test('gallery grows from one satellite to a full fleet, then through the mothership', async () => {
+test('gallery grows from one satellite to a full fleet, then through moons and the mothership', async () => {
   const states = await Promise.all(['new', 'active', 'growing', 'veteran', 'extreme'].map(async name =>
     calculateOrbitState(normalizeActivity(JSON.parse(await readFile(`fixtures/${name}.json`, 'utf8'))))));
-  assert.deepEqual(states.map(s => s.satelliteCount), [1, 8, 12, 12, 12]);
-  assert.deepEqual(states.map(s => s.orbitCount), [1, 3, 4, 4, 4]);
-  assert.deepEqual(states.map(s => s.mothershipLevel), [0, 0, 2, 5, 8]);
+  assert.deepEqual(states.map(s => s.satelliteCount), [1, 8, 8, 8, 8]);
+  assert.deepEqual(states.map(s => s.orbitCount), [1, 4, 4, 4, 4]);
+  assert.deepEqual(states.map(s => s.moonCount), [0, 1, 2, 3, 3]);
+  assert.deepEqual(states.map(s => s.mothershipLevel), [0, 0, 2, 6, 8]);
   assert.deepEqual(states.map(s => s.satelliteTier), [1, 2, 3, 4, 4]);
 });

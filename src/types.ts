@@ -23,6 +23,8 @@ export interface OrbitState {
   activityLevel: number;
   /** Sections of the mothership, from 0 (no ship) to 8. */
   mothershipLevel: number;
+  /** Moons around the world, from 0 to 3. */
+  moonCount: number;
 }
 
 export interface Satellite {

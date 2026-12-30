@@ -13,19 +13,22 @@ export interface ProgressionConfig {
   reviewThresholds: readonly number[];
   streakThresholds: readonly number[];
   mothershipThresholds: readonly number[];
+  /** Pull requests needed for each moon. */
+  moonThresholds: readonly number[];
 }
 
 export const DEFAULT_CONFIG: ProgressionConfig = {
   weights: { commits: 1, pullRequests: 5, reviews: 3, privateContributions: 1 },
-  satelliteThresholds: [0, 50, 150, 300, 500, 750, 1000, 1350, 1800, 2400, 3100, 4000],
-  // More would hide one another: past this point, the mothership shows the progress.
-  maxSatellites: 12, satellitesPerOrbit: 3, maxOrbits: 4,
+  satelliteThresholds: [0, 50, 150, 300, 500, 750, 1000, 1350],
+  // More would hide one another: past this point, moons and the mothership show the progress.
+  maxSatellites: 8, satellitesPerOrbit: 2, maxOrbits: 4,
   tierScoreThresholds: [0, 1800, 12000, 60000],
   tierPullRequestThresholds: [0, 25, 150, 750],
   starThresholds: [0, 10, 50, 100, 500, 1000],
   reviewThresholds: [0, 1, 20, 100],
   streakThresholds: [0, 3, 7, 30],
   mothershipThresholds: [0, 2500, 5000, 9000, 16000, 25000, 45000, 70000, 100000],
+  moonThresholds: [0, 1, 100, 1500],
 };
 
 function level(value: number, thresholds: readonly number[]): number {
@@ -70,5 +73,6 @@ export function calculateOrbitState(input: GitHubActivity, config = DEFAULT_CONF
     communicationLevel: Math.min(3, level(activity.reviews, config.reviewThresholds)),
     activityLevel: Math.min(3, level(activity.currentStreak ?? 0, config.streakThresholds)),
     mothershipLevel: Math.min(8, level(score, config.mothershipThresholds)),
+    moonCount: Math.min(3, level(activity.pullRequests, config.moonThresholds)),
   };
 }

@@ -81,7 +81,7 @@ test('reviewed example SVGs remain byte-identical to the renderer', async () => 
 
 test('everything moves on one clock, so that browsers redraw the image as rarely as possible', () => {
   for (const activityLevel of [0, 1, 2, 3]) for (const body of ['earth', 'saturn', 'sun', 'pulsar']) {
-    const svg = renderScene('mowhry', { satelliteCount: 21, orbitCount: 4, orbitCapacity: 6, satelliteTier: 4, starDensity: 5, activityLevel, communicationLevel: 3, score: 0, mothershipLevel: 8 },
+    const svg = renderScene('mowhry', { satelliteCount: 21, orbitCount: 4, orbitCapacity: 6, satelliteTier: 4, starDensity: 5, activityLevel, communicationLevel: 3, score: 0, mothershipLevel: 8, moonCount: 3 },
       { body, sky: 'meteors', satellites: 'mixed' });
     const rules = [...svg.matchAll(/animation:([\w-]+) ([\d.]+)s (steps\((\d+),end\)|\S+)/g)];
     assert.ok(rules.length > 25);
@@ -99,7 +99,7 @@ test('everything moves on one clock, so that browsers redraw the image as rarely
 });
 
 test('the mothership grows section by section, and still images keep one ship in front of the world', () => {
-  const state = calculateOrbitState({ commits: 5000, pullRequests: 0, reviews: 0, starsReceived: 0, accountAgeDays: 900 });
+  const state = calculateOrbitState({ commits: 5000, pullRequests: 1500, reviews: 0, starsReceived: 0, accountAgeDays: 900 });
   const draw = (mothershipLevel: number, animation: boolean) => renderScene('mowhry', { ...state, mothershipLevel }, { animation });
   assert.doesNotMatch(draw(0, true), /ship-|mothership/);
   let size = 0;
@@ -115,4 +115,5 @@ test('the mothership grows section by section, and still images keep one ship in
     for (const [, name] of moving.matchAll(/animation:([\w-]+) /g)) assert.ok(moving.includes(`@keyframes ${name}{`), name);
   }
   assert.throws(() => draw(9, true));
+  assert.throws(() => renderScene('mowhry', { ...state, moonCount: 4 }));
 });

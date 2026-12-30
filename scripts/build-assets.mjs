@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { HULL } from './art/palette.mjs';
 import { draw as drawMothership, LEVELS } from './art/mothership.mjs';
+import { moons } from './art/moons.mjs';
 import { framesToPng, isSolid, pixelsToSvg } from './art/encode.mjs';
 
 // The names users type. Order is the order of the help text and of the gallery.
@@ -33,6 +34,7 @@ for (const name of bodyNames) {
   const [still, strip] = name === 'earth' ? ['earth/earth', 'earth/rotation'] : [`bodies/${name}`, `bodies/${name}`];
   bodies[name] = {
     label, width, height, frameCount, rows: ROWS, duration, solid: isSolid(frames),
+    moons: moons(name),
     symbol: await asset(still, name, width, height, pixelsToSvg(frames[0])),
     dataUri: `data:image/png;base64,${png.toString('base64')}`,
   };
@@ -81,6 +83,8 @@ export interface BodyArt {
   /** Every frame covers the same opaque pixels, so a still can safely sit underneath. */
   solid: boolean;
   symbol: string; dataUri: string;
+  /** Small, second and main moon, drawn around 0,0. */
+  moons: string[];
 }
 export interface SatelliteArt {
   led: number[]; tiers: string[];

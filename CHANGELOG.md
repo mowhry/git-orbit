@@ -5,10 +5,12 @@
 - **New: the mothership.** From 2,500 points, your activity builds one great ship, section by
   section, up to a golden flagship at 100,000 points. It crosses the scene in front of your world,
   turns round, and comes back behind it.
-- **At most 12 satellites, instead of 21.** Beyond that they hid one another. Accounts with more
-  than 5,100 points show fewer satellites than before, and a mothership instead. Points do not
-  change, and the first 12 satellites arrive at the same time as before.
-- Satellites are spread over the four orbits sooner, three on each.
+- **New: moons.** Pull requests bring up to three moons, in the colours of your world: with the
+  first one, then at 100 and 1,500.
+- **At most 8 satellites, instead of 21.** Beyond that they hid one another. Accounts with 1,800
+  points or more show fewer satellites than before. Points do not change, and the first 8
+  satellites arrive at the same time as before.
+- Satellites are spread over the four orbits sooner, two on each.
 
 ## 1.3.0 — 2026-12-30
 

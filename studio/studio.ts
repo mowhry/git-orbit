@@ -22,9 +22,13 @@ const TITLES: Record<Option, [title: string, hint: string]> = {
   orbits: ['Orbits', 'The lines satellites follow.'],
 };
 /** What an account has earned, in words. */
-const earned = ({ satelliteCount, mothershipLevel }: OrbitState): string =>
-  `${satelliteCount} ${satelliteCount === 1 ? 'satellite' : 'satellites'}${mothershipLevel ? ` and a mothership, level ${mothershipLevel} of 8` : ''}`;
-const STAGE_LABELS: Record<Stage, string> = { new: '1 satellite', active: '8', growing: '12', veteran: 'Mothership' };
+function earned({ satelliteCount, moonCount, mothershipLevel }: OrbitState): string {
+  const parts = [`${satelliteCount} ${satelliteCount === 1 ? 'satellite' : 'satellites'}`];
+  if (moonCount) parts.push(`${moonCount} ${moonCount === 1 ? 'moon' : 'moons'}`);
+  if (mothershipLevel) parts.push(`a mothership (level ${mothershipLevel} of 8)`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]!;
+}
+const STAGE_LABELS: Record<Stage, string> = { new: 'New', active: 'Active', growing: 'Big', veteran: 'Huge' };
 const LABELS: Record<string, string> = { neptune: 'Ice giant', lava: 'Lava world', alien: 'Alien world', sun: 'Star',
   cubesat: 'CubeSat', ufo: 'UFO', none: 'Hidden' };
 

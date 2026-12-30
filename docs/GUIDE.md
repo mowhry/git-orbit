@@ -245,10 +245,10 @@ The default is `dots`.
 
 ## How it grows
 
-| 1 satellite | 8 satellites |
+| First day | 8 satellites and a moon |
 | :---: | :---: |
 | ![First satellite](../examples/constellations/new-static.svg) | ![Active constellation](../examples/constellations/active-static.svg) |
-| **12 satellites, and a first ship** | **12 satellites and a mothership** |
+| **2 moons, and a first ship** | **3 moons and a mothership** |
 | ![Expanding constellation](../examples/constellations/growing-static.svg) | ![Mature constellation](../examples/constellations/veteran-static.svg) |
 
 Satellites unlock gradually, and every kind of spacecraft evolves through four levels:
@@ -274,8 +274,9 @@ Satellites unlock gradually, and every kind of spacecraft evolves through four l
   </tr>
 </table>
 
-Twelve satellites is the maximum, so that each one stays easy to see. Your activity then builds
-one great ship, a section at a time:
+Eight satellites is the maximum, reached at 1,350 points, so that each one stays easy to see.
+Pull requests bring up to three moons, in the colours of your world: the first one right away, then
+at 100 and 1,500. And your activity builds one great ship, a section at a time:
 
 <table>
   <tr>
@@ -295,13 +296,13 @@ one great ship, a section at a time:
 | GitHub activity | Visual effect |
 | --- | --- |
 | Commits | Main source of growth: 1 point per commit |
-| Pull requests | 5 points each, plus more advanced satellite designs |
+| Pull requests | 5 points each, plus moons and more advanced satellites |
 | Code reviews | 3 points each, plus brief communication signals |
 | Private contributions | 1 point each, if [your profile shows them](#help) |
 | Stars received | A richer star field, without adding satellites |
 | Current streak | Brighter LEDs, radio signals, and slightly faster movement |
 
-The twelfth satellite arrives at 4,000 points. Quiet periods never remove what you have earned.
+Quiet periods never remove what you have earned.
 
 ## Help
 
