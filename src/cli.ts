@@ -74,7 +74,7 @@ Example: node dist/src/cli.js mowhry --demo --body black-hole --colors gold -o o
       const fixture = JSON.parse(await readFile(values.fixture, 'utf8')) as Record<string, unknown>;
       activity = normalizeActivity(fixture.activity ?? fixture);
     } else {
-      const service = new ActivityService(collectActivity, new FileSnapshotStore(values.cache!));
+      const service = new ActivityService(name => collectActivity(name, { retryDelays: [1000, 4000, 10000] }), new FileSnapshotStore(values.cache!));
       const result = await service.get(username, values.refresh);
       activity = result.snapshot.activity;
       console.error(`git-orbit: ${result.source} GitHub snapshot from ${result.snapshot.fetchedAt}.`);

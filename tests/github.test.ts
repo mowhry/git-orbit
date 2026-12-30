@@ -70,3 +70,27 @@ test('username validation blocks traversal and permits valid GitHub handles', ()
   for (const name of ['john--doe', 'mr-']) assert.equal(validateUsername(name), name);
   for (const name of ['../x', '<svg>', 'a/b', '-bad', 'a'.repeat(40), '']) assert.throws(() => validateUsername(name));
 });
+
+test('an outage is retried, but only when it can pass', async () => {
+  const after = (failures: number, failure: () => Response) => {
+    let calls = 0;
+    const fetcher: typeof fetch = async (_url, options) => {
+      if (calls++ < failures) return failure();
+      const { query } = JSON.parse(options!.body as string) as { query: string };
+      return Response.json({ data: { user: query.includes('OrbitAccount') ? { createdAt: '2026-01-01T00:00:00Z' }
+        : query.includes('OrbitRepositories') ? { repositories: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } }
+          : { contributionsCollection: { totalCommitContributions: 4, totalPullRequestContributions: 0, totalPullRequestReviewContributions: 0, restrictedContributionsCount: 0, contributionCalendar: { weeks: [] } } } } });
+    };
+    return { calls: () => calls, run: () => collectActivity('mowhry', { token: 'test', fetch: fetcher, now: new Date('2026-02-01T00:00:00Z'), retryDelays: [0, 0] }) };
+  };
+  const down = () => new Response('', { status: 502 });
+  const short = after(2, down);
+  assert.equal((await short.run()).activity.commits, 4);
+  assert.equal(short.calls(), 5);
+  const long = after(9, down);
+  await assert.rejects(long.run(), { code: 'unavailable' });
+  assert.equal(long.calls(), 3);
+  const denied = after(9, () => new Response('', { status: 401 }));
+  await assert.rejects(denied.run(), { code: 'auth' });
+  assert.equal(denied.calls(), 1);
+});

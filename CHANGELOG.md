@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-30
+
+- **Share** in the studio also downloads your constellation as a looping GIF, for places that
+  do not play SVG.
+- The first run no longer fails when GitHub has a short outage: the action tries again.
+- Accounts with a long history are read several years at a time, so their runs are shorter.
+- The action and the profile workflow no longer use the deprecated Node.js 20. To remove the
+  warning from an existing profile, change `actions/checkout@v4` to `@v7` in its `orbit.yml`.
+- On GitHub Marketplace, the action is called **Git Orbit Profile**.
+
 ## 1.1.0 — 2026-12-30
 
 - The studio shows your own constellation as soon as you type your username: the exact one

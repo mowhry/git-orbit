@@ -23,6 +23,9 @@ The workflow tests the code, creates the GitHub release, moves the `v1` tag, and
 studio. Profiles get the new version at their next daily run. If the workflow fails, run it
 again: on the same commit, it only does what is missing.
 
+To list the version on GitHub Marketplace, open the release, choose **Edit**, and tick **Publish
+this Action to the GitHub Marketplace**. Only the owner of the repository can do it.
+
 If the new version is broken, move `v1` back to the previous release:
 
 ```sh
