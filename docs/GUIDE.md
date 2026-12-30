@@ -63,8 +63,11 @@ jobs:
           git add -- output/orbit.svg output/orbit-static.svg output/.orbit-state
           if ! git diff --cached --quiet; then
             git commit -m 'chore: grow my constellation'
-            git pull --rebase # You may have edited your README in the meantime.
-            git push
+            for attempt in 1 2 3 4 5; do # You may be editing your README at the same time.
+              git pull --rebase && git push && exit 0
+              sleep 2
+            done
+            exit 1
           fi
 ```
 
