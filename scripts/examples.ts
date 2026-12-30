@@ -15,12 +15,14 @@ for (const name of ['new', 'active', 'growing', 'veteran', 'extreme']) {
 }
 await writeFile('examples/constellations/index.html', `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Git Orbit — examples</title><style>body{margin:40px auto;max-width:1000px;padding:0 24px;background:#090e1c;color:#d5deeb;font:16px system-ui}h1{font-weight:500}p{color:#8d9ab0}img{width:100%;display:block}section{margin:40px 0;border:1px solid #263247;border-radius:12px;overflow:hidden}h2{padding:0 24px;font-size:16px;font-weight:500}.light{background:#f5f6f8;color:#263247}a{color:#99d5df}</style><h1>Git Orbit</h1><p>Four stages of growth. Sample data, same “mowhry” seed.</p>${['new', 'active', 'growing', 'veteran'].map((name, i) => `<section><h2>${['Stage 1 · First satellite', 'Stage 2 · Active constellation', 'Stage 3 · Expanding', 'Stage 4 · Mature constellation'][i]}</h2><img src="${name}-dark.svg" alt="${name}"></section>`).join('')}<section class="light"><h2>On a light background</h2><img src="active-transparent.svg" alt="Transparent on a light background"></section><p><a href="active-static.svg">Static version</a> · <a href="active-transparent.svg">Transparent SVG</a></p></html>`);
 
-// Style gallery: presets are animated; one still per option value shows what each choice changes.
+// The top of the README is the only animated picture there: a dozen at once keep a computer busy.
+// Style gallery: one still per preset and per option value shows what each choice changes.
 await mkdir('examples/presets', { recursive: true });
 await mkdir('examples/styles', { recursive: true });
 const active = calculateOrbitState(normalizeActivity(JSON.parse(await readFile('fixtures/active.json', 'utf8'))));
 const presets = Object.keys(PRESETS).filter(name => name !== 'classic');
-for (const preset of presets) await writeFile(`examples/presets/${preset}.svg`, renderScene('mowhry', active, { preset }));
+for (const preset of presets) await writeFile(`examples/presets/${preset}.svg`, renderScene('mowhry', active, { preset, animation: false }));
+await writeFile('examples/hero.svg', renderScene('mowhry', active, { preset: 'interstellar' }));
 
 const { preset: _presets, ...options } = STYLE_CHOICES;
 const titles = { theme: 'Background', body: 'Central body', satellites: 'Satellites', colors: 'Colours', orbits: 'Orbits', sky: 'Sky' };

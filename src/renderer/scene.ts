@@ -1,24 +1,25 @@
 import type { OrbitState, RenderOptions, Satellite } from '../types.js';
 import { BODIES, EFFECTS, SATELLITES } from './assets.generated.js';
-import { createSatellites, orbitPath, position, frontClipPath, ORBITS, TAU } from './orbit.js';
+import { createSatellites, orbitPath, position, frontClipPath, lapTime, ORBITS, TAU, TICKS, WAYPOINTS } from './orbit.js';
 import { craftStyle, resolveStyle, type SatelliteType } from '../style.js';
 import { body, bodyMotion } from './body.js';
 import { livery, recolor } from './liveries.js';
 import { sky } from './sky.js';
 import { stars } from './stars.js';
 import { escapeXml } from './svg.js';
-import { background, horizon, THEMES } from './themes.js';
+import { background, THEMES } from './themes.js';
 
+type Point = ReturnType<typeof position>;
 type Craft = Satellite & { type: SatelliteType; color: string };
 
 function motion(s: Craft, activity: number): string {
-  const frames = Array.from({ length: 65 }, (_, i) => {
-    const { x, y } = position(s.orbitIndex, s.angle + ORBITS[s.orbitIndex]!.direction * TAU * i / 64);
-    return `${(i * 100 / 64).toFixed(4)}%{transform:translate(${x}px,${y}px)}`;
+  const frames = Array.from({ length: WAYPOINTS + 1 }, (_, i) => {
+    const { x, y } = position(s.orbitIndex, s.angle + ORBITS[s.orbitIndex]!.direction * TAU * i / WAYPOINTS);
+    return `${(i * 100 / WAYPOINTS).toFixed(4)}%{transform:translate(${x}px,${y}px)}`;
   }).join('');
-  const duration = (1 / s.speed / (1 + activity * .06)).toFixed(2);
+  const duration = lapTime(s, activity);
   const turn = SATELLITES[s.type].directional ? heading(s) : undefined;
-  return `@keyframes orbit-${s.id}{${frames}}.flight-${s.id}{animation:orbit-${s.id} ${duration}s linear infinite}${turn
+  return `@keyframes orbit-${s.id}{${frames}}.flight-${s.id}{animation:orbit-${s.id} ${duration}s steps(${duration * TICKS / WAYPOINTS},end) infinite}${turn
     // Stepped, so the craft turns around at once instead of being squashed flat.
     ? `@keyframes face-${s.id}{0%,100%{transform:scaleX(${turn.facing})}${turn.flips.map((t, i) =>
       `${(t * 100).toFixed(3)}%{transform:scaleX(${i ? turn.facing : -turn.facing})}`).join('')}}.face-${s.id}{animation:face-${s.id} ${duration}s step-end infinite}` : ''}`;
@@ -69,14 +70,13 @@ function communications(satellites: Satellite[], level: number, activity: number
     // Matching trajectory samples ensure the signal follows both moving endpoints.
     const frames: string[] = [];
     for (let i = 0; i <= 40; i++) {
-      const time = i / 40 * 12;
-      const pa = position(a.orbitIndex, a.angle + time * a.speed * ORBITS[a.orbitIndex]!.direction * TAU * (1 + activity * .06));
-      const pb = position(b.orbitIndex, b.angle + time * b.speed * ORBITS[b.orbitIndex]!.direction * TAU * (1 + activity * .06));
+      const time = i / 40 * 12.5;
+      const [pa, pb] = [a, b].map(s => position(s.orbitIndex, s.angle + time / lapTime(s, activity) * ORBITS[s.orbitIndex]!.direction * TAU)) as [Point, Point];
       const t = Math.max(0, Math.min(1, (i / 40 - .55) / .3));
       frames.push(`${i * 2.5}%{transform:translate(${Math.round(pa.x + (pb.x - pa.x) * t)}px,${Math.round(pa.y + (pb.y - pa.y) * t)}px);opacity:${i > 22 && i < 34 ? '.6' : '0'}}`);
     }
     // One short exchange on load: no permanent web of lines across the scene.
-    return `<style>@keyframes relay-${index}{${frames.join('')}}</style><rect width="1" height="1" fill="${color}" opacity="0" style="animation:relay-${index} 12s linear"/>`;
+    return `<style>@keyframes relay-${index}{${frames.join('')}}</style><rect width="1" height="1" fill="${color}" opacity="0" style="animation:relay-${index} 12.5s steps(5,end)"/>`;
   }).join('');
 }
 
@@ -103,16 +103,16 @@ export function renderScene(username: string, state: OrbitState, options: Render
   const animation = animate ? `<style>
 ${satellites.map(s => motion(s, state.activityLevel)).join('')}
 ${bodyMotion(style.body)}
-@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.7}}.twinkle{animation:twinkle 11s ease-in-out infinite}
-@keyframes led{0%,85%,100%{opacity:.85}90%{opacity:.3}}.led{animation:led 7s linear infinite}
-@keyframes radio{0%,78%,100%{opacity:0}85%{opacity:.5}}.radio{animation:radio 15s linear infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.7}}.twinkle{animation:twinkle 11s steps(22,end) infinite}
+@keyframes led{0%,87.5%,100%{opacity:.85}90.625%{opacity:.3}}.led{animation:led 8s steps(2,end) infinite}
+@keyframes radio{0%,75%,100%{opacity:0}81.25%{opacity:.5}}.radio{animation:radio 16s steps(4,end) infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 400 200" role="img" aria-labelledby="title desc" shape-rendering="crispEdges" style="image-rendering:pixelated;color:${THEMES[theme].ink}">
 <title id="title">${escapeXml(username)}'s Git Orbit</title><desc id="desc">A pixel-art ${BODIES[style.body].label} with ${state.satelliteCount} satellites across ${state.orbitCount} orbital layers, grown from GitHub activity.</desc>
 <defs>${BODIES[style.body].symbol}${sprites(satellites)}${EFFECTS}${orbitIndices.map(frontClipPath).join('')}</defs>
 ${animation}${background(theme)}${sky(username, style.sky, theme, animate)}
-${stars(username, state.starDensity, animate, horizon(theme))}
+${stars(username, state.starDensity, animate)}
 ${paths.join('')}
 <g data-layer="back">${vehicles}</g>
 ${animate ? communications(satellites, state.communicationLevel, state.activityLevel, livery(satellites[0]!.color).leds[0]) : ''}

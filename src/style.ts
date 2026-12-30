@@ -32,7 +32,6 @@ export const PRESETS = {
   'red-planet': { theme: 'ember', body: 'mars', satellites: 'rocket', colors: 'crimson', orbits: 'dashes' },
   moonshot: { theme: 'dark', body: 'moon', satellites: 'astronaut', orbits: 'dashes', sky: 'meteors' },
   invasion: { theme: 'aurora', body: 'alien', satellites: 'ufo', colors: 'emerald' },
-  synthwave: { theme: 'synthwave', body: 'saturn', satellites: 'sputnik', colors: 'neon', orbits: 'line' },
   lighthouse: { theme: 'midnight', body: 'pulsar', satellites: 'telescope', colors: 'mono', sky: 'nebula' },
   inferno: { theme: 'ember', body: 'lava', satellites: 'station', colors: 'gold', sky: 'meteors' },
 } satisfies Record<string, Partial<Style>>;

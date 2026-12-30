@@ -26,7 +26,8 @@ Source drawings live in `scripts/art/`, one file per body or spacecraft:
 
 - **Body** (`bodies/`): exports `label`, `width`, `height`, `frameCount`, `duration`, and
   `frame(index)`, which returns a grid of colours. The animation must loop, `frame(0)`
-  is the still image, and the PNG strip stays under 40 kB and within 6912 px.
+  is the still image, each frame lasts a whole number of 1/16 s, and the PNG sheet (two
+  lines of frames) stays under 75 kB and within 6912 px.
 - **Spacecraft** (`satellites/`): exports `led` and `draw(tier, r)` for the four levels,
   on a 34 × 24 grid. Use only the `HULL` colours from `palette.mjs`: liveries replace
   them at render time. Add `directional = true` if the craft has a front, drawn facing

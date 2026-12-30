@@ -1,6 +1,6 @@
 import { makeRng } from '../utils/seed.js';
 
-export function stars(username: string, density: number, animation: boolean, horizon = 200): string {
+export function stars(username: string, density: number, animation: boolean): string {
   const rng = makeRng(`${username}:stars`);
   const count = [10, 20, 32, 45, 62, 80][density]!;
   return Array.from({ length: count }, (_, i) => {
@@ -10,7 +10,6 @@ export function stars(username: string, density: number, animation: boolean, hor
     const bright = i > 10 && i % 13 === 0;
     const opacity = (0.25 + rng() * 0.4).toFixed(2);
     // Dropped after its draws, so the remaining stars stay where they are in every theme.
-    if (y + (bright ? 2 : 0) >= horizon) return '';
     const effect = animation && i % 9 === 0 ? ` class="twinkle" style="animation-delay:-${i % 11}s"` : '';
     return `<g opacity="${opacity}"${effect}>${bright
       ? `<use href="#star" x="${x - 2}" y="${y - 2}" width="5" height="5"/>`

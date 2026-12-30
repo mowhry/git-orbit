@@ -1,6 +1,6 @@
 /** The original Earth. Its pixels are part of the project's identity: keep them stable. */
 export const label = 'Earth';
-export const width = 72, height = 72, frameCount = 96, duration = 96;
+export const width = 72, height = 72, frameCount = 192, duration = 24;
 
 const polygons = [
   // Deliberately simplified geographic silhouettes, longitude / latitude.

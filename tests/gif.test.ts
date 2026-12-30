@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateOrbitState, renderScene } from '../src/index.js';
 import { STYLE_CHOICES } from '../src/style.js';
-import { freeze, Gif } from '../studio/gif.js';
+import { freeze, Gif, mostUsed } from '../studio/gif.js';
 import { STAGES } from '../studio/model.js';
 
 /** A small GIF reader, written from the specification, to check the writer. */
@@ -48,13 +48,15 @@ function read(file: Uint8Array): { width: number; height: number; frames: Uint32
 }
 
 test('a GIF gives back the pixels that were drawn', async () => {
-  const width = 300, height = 100, gif = new Gif(width, height), drawn: Uint32Array[] = [];
+  const width = 300, height = 100, drawn: Uint32Array[] = [];
   let seed = 1;
   const random = (): number => (seed = seed * 48271 % 2147483647) / 2147483647;
   // Noise fills the code table several times over; then a small change, no change, and flat color.
   const noise = Uint32Array.from({ length: width * height }, () => (0xff000000 | Math.floor(random() * 200) * 0x010203) >>> 0);
   const small = noise.slice(); small[width * 40 + 7] = 0xff000000; small[width * 42 + 90] = 0xffffffff;
-  for (const frame of [noise, small, small, new Uint32Array(width * height).fill(0xff17110d), noise]) {
+  const bytes = (frame: Uint32Array) => new Uint8ClampedArray(frame.slice().buffer);
+  const all = [noise, small, small, new Uint32Array(width * height).fill(0xff17110d), noise], gif = new Gif(width, height, mostUsed(all.map(bytes)));
+  for (const frame of all) {
     drawn.push(frame);
     gif.add(new Uint8ClampedArray(frame.slice().buffer), 10);
   }
@@ -65,14 +67,16 @@ test('a GIF gives back the pixels that were drawn', async () => {
 
 test('every length of image ends cleanly, and more than 255 colors fall back to the nearest', async () => {
   for (let width = 1; width < 1200; width += 7) {
-    const gif = new Gif(width, 1), frame = Uint32Array.from({ length: width }, (_, i) => (0xff000000 | i * i % 251) >>> 0);
-    gif.add(new Uint8ClampedArray(frame.slice().buffer), 5);
+    const frame = Uint32Array.from({ length: width }, (_, i) => (0xff000000 | i * i % 251) >>> 0), bytes = new Uint8ClampedArray(frame.slice().buffer);
+    const gif = new Gif(width, 1, mostUsed([bytes]));
+    gif.add(bytes, 5);
     assert.deepEqual(read(new Uint8Array(await gif.finish().arrayBuffer())).frames[0], frame);
   }
-  const gif = new Gif(400, 1), many = Uint32Array.from({ length: 400 }, (_, i) => (0xff000000 | (i % 256) << 8 | (i >> 8)) >>> 0);
-  gif.add(new Uint8ClampedArray(many.slice().buffer), 5);
-  read(new Uint8Array(await gif.finish().arrayBuffer())).frames[0]!.forEach((color, i) =>
-    assert.ok(Math.abs((color >> 8 & 255) - (many[i]! >> 8 & 255)) <= 1 && (color & 255) <= 1, `pixel ${i}`));
+  // A thousand rare shades first, then a large flat area: the area keeps its exact color.
+  const many = Uint32Array.from({ length: 5000 }, (_, i) => (i < 1000 ? 0xff000000 | i * 16001 : 0xff5c1543) >>> 0), bytes = new Uint8ClampedArray(many.slice().buffer);
+  const gif = new Gif(5000, 1, mostUsed([bytes]));
+  gif.add(bytes, 5);
+  assert.ok(read(new Uint8Array(await gif.finish().arrayBuffer())).frames[0]!.subarray(1000).every(color => color === 0xff5c1543));
 });
 
 test('a frozen scene has every animation paused at the chosen moment, in every style', () => {

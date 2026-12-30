@@ -2,7 +2,7 @@ import { sphere } from '../sphere.mjs';
 
 /** The ringed one. Rings, globe and both shadows share one tilted 3D frame. */
 export const label = 'Saturn';
-export const width = 128, height = 72, frameCount = 54, duration = 54;
+export const width = 128, height = 72, frameCount = 108, duration = 13.5;
 
 const RAD = Math.PI / 180, R = 24, ROLL = 14 * RAD, OPEN = 0.34;
 const cos = Math.cos(ROLL), sin = Math.sin(ROLL), DEPTH = Math.sqrt(1 - OPEN * OPEN);

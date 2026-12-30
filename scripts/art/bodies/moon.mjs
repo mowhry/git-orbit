@@ -1,7 +1,7 @@
 import { sphere, noise } from '../sphere.mjs';
 
 export const label = 'Moon';
-export const width = 72, height = 72, frameCount = 96, duration = 96;
+export const width = 72, height = 72, frameCount = 192, duration = 24;
 
 // One grey ramp: terrain, maria and crater walls only differ by how far they sit along it.
 const GREY = ['#1f2438', '#343a52', '#555c75', '#7c8398', '#a4a9b8', '#c9ccd4', '#eceded'];

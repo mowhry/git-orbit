@@ -1,6 +1,6 @@
 /** A neutron star whose magnetic axis leans away from its spin, so two beams sweep like a lighthouse. */
 export const label = 'pulsar';
-export const width = 128, height = 88, frameCount = 48, duration = 12;
+export const width = 128, height = 88, frameCount = 96, duration = 12;
 
 const TAU = Math.PI * 2, CX = (width - 1) / 2, CY = (height - 1) / 2;
 const STAR = 9, REACH = 62, LEAN = 57 * Math.PI / 180;
