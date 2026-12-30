@@ -7,7 +7,12 @@ export class GitHubError extends Error {
   }
 }
 
-export interface CollectorOptions { token?: string; fetch?: typeof fetch; now?: Date }
+export interface CollectorOptions { token?: string; fetch?: typeof fetch; now?: Date;
+  /** Pauses in milliseconds before asking GitHub again when it does not answer properly. None by default. */
+  retryDelays?: readonly number[] }
+
+/** Years read at the same time: old accounts have many, and each takes a second or more. */
+const PARALLEL = 4;
 
 const ACCOUNT = `query OrbitAccount($login:String!){user(login:$login){createdAt}}`;
 const REPOSITORIES = `query OrbitRepositories($login:String!,$cursor:String){user(login:$login){
@@ -50,6 +55,15 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
   const fetcher = options.fetch ?? fetch;
   const now = options.now ?? new Date();
   async function query<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+    for (const delay of options.retryDelays ?? []) {
+      try { return await ask<T>(query, variables); } catch (error) {
+        if (!(error instanceof GitHubError) || error.code !== 'unavailable') throw error;
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+    return ask<T>(query, variables);
+  }
+  async function ask<T>(query: string, variables: Record<string, unknown>): Promise<T> {
     let response: Response;
     try {
       response = await fetcher('https://api.github.com/graphql', {
@@ -96,13 +110,22 @@ export async function collectActivity(rawUsername: string, options: CollectorOpt
   } while (true);
   let commits = 0, pullRequests = 0, reviews = 0, privateContributions = 0;
   const days = new Map<string, number>();
-  for (const window of windows) {
-    type History = { user: { contributionsCollection: {
-      totalCommitContributions: number; totalPullRequestContributions: number; totalPullRequestReviewContributions: number;
-      restrictedContributionsCount: number;
-      contributionCalendar: { weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
-    } } };
-    const data = await query<History>(HISTORY, window);
+  type History = { user: { contributionsCollection: {
+    totalCommitContributions: number; totalPullRequestContributions: number; totalPullRequestReviewContributions: number;
+    restrictedContributionsCount: number;
+    contributionCalendar: { weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
+  } } };
+  const histories: History[] = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: PARALLEL }, async () => {
+    while (next < windows.length) {
+      const index = next++;
+      try { histories[index] = await query<History>(HISTORY, windows[index]!); }
+      catch (error) { next = windows.length; throw error; }
+    }
+  }));
+  for (const [index, window] of windows.entries()) {
+    const data = histories[index]!;
     const collection = data.user?.contributionsCollection;
     commits += apiCount(collection?.totalCommitContributions);
     pullRequests += apiCount(collection?.totalPullRequestContributions);

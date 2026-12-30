@@ -4,8 +4,9 @@ import { BODIES, SATELLITES } from '../src/renderer/assets.generated.js';
 import { livery, recolor } from '../src/renderer/liveries.js';
 import { renderScene } from '../src/renderer/scene.js';
 import { STYLE_CHOICES } from '../src/style.js';
-import type { OrbitState } from '../src/types.js';
+import type { GitHubActivity, OrbitState } from '../src/types.js';
 import { readActivity, type Reading } from './activity.js';
+import { record } from './gif.js';
 import { actionsUrl, choose, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, newRepositoryUrl, OPTIONS,
   PRESET_NAMES, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, WORKFLOW_PATH, type Option, type Preset, type Selection, type Stage } from './model.js';
 
@@ -264,11 +265,13 @@ function readShown(delay: number, retry = false): void {
   }, delay);
 }
 
+/** What the large picture shows. */
+const activity = (): GitHubActivity => stage !== 'mine' ? STAGES[stage] : typeof reading === 'object' ? reading.activity : STAGES.active;
+
 let preview = 0;
 /** The large picture and the line about it. The install steps, and the focus in them, stay in place. */
 function drawConstellation(): void {
-  const style = current(selection), found = typeof reading === 'object' ? reading.activity : STAGES.active;
-  const state = calculateOrbitState(stage === 'mine' ? found : STAGES[stage]);
+  const style = current(selection), state = calculateOrbitState(activity());
   drawSource(state);
   cancelAnimationFrame(preview);
   preview = requestAnimationFrame(() => void show($('preview'), renderScene(seed(), state, { ...style }),
@@ -333,6 +336,8 @@ function toast(message: string): void {
 }
 
 async function copyText(what: string): Promise<void> {
+  // An open dialog would hide the confirmation.
+  $<HTMLDialogElement>('sharing').close();
   if (what === 'workflow' && !template) { toast('The workflow is still loading'); return; }
   const [text, done] = what === 'readme' ? [README_LINE, 'Line copied']
     : what === 'link' ? [STUDIO_URL + toHash('', selection, shown()), 'Link copied. Paste it anywhere.']
@@ -343,6 +348,27 @@ async function copyText(what: string): Promise<void> {
     area.value = text;
     $<HTMLDialogElement>('manual').showModal();
     area.select();
+  }
+}
+
+/** Draw the constellation on screen as a GIF, on the page color chosen for the preview. */
+async function downloadGif(): Promise<void> {
+  const button = $<HTMLButtonElement>('gif'), text = button.textContent;
+  button.disabled = true;
+  try {
+    const svg = renderScene(seed(), calculateOrbitState(activity()), { ...current(selection) });
+    const file = await record(svg, getComputedStyle($('preview')).backgroundColor, done => { button.textContent = `Drawing… ${Math.round(done * 100)}%`; });
+    const url = URL.createObjectURL(file);
+    element('a', { href: url, download: `git-orbit-${seed()}.gif` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $<HTMLDialogElement>('sharing').close();
+    toast('GIF downloaded');
+  } catch {
+    $<HTMLDialogElement>('sharing').close();
+    toast('This browser could not draw the GIF');
+  } finally {
+    button.disabled = false;
+    button.textContent = text;
   }
 }
 
@@ -378,6 +404,8 @@ $('username').addEventListener('input', event => {
   draw();
 });
 $('surprise').addEventListener('click', () => { selection = surprise(Math.random); draw(); });
+$('share').addEventListener('click', () => $<HTMLDialogElement>('sharing').showModal());
+$('gif').addEventListener('click', () => void downloadGif());
 $('jump').addEventListener('click', () => {
   if (!owner()) { scrollTo(0, 0); $('username').focus(); return; }
   $('install').scrollIntoView();

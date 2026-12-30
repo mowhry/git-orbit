@@ -42,7 +42,7 @@
       <fieldset id="stages" class="segments"><legend class="hidden">Preview with</legend></fieldset>
       <fieldset id="pages" class="segments"><legend class="hidden">Show on</legend></fieldset>
       <button type="button" id="surprise">Surprise me</button>
-      <button type="button" data-copy="link">Share</button>
+      <button type="button" id="share">Share</button>
       <button type="button" id="jump" class="primary">Install</button>
     </div>
     <p class="note">Changing your look never resets your progress. Private work counts if <a href="https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements">your profile shows it</a>. The preview reads public figures from GitHub and from the <a href="https://github.com/grubersjoe/github-contributions-api">GitHub Contributions API</a>, a separate service that receives the username.</p>
@@ -55,6 +55,14 @@
   </section>
   <form id="options" aria-label="Style"></form>
 </main>
+<dialog id="sharing" aria-labelledby="sharing-title">
+  <form method="dialog">
+    <h2 id="sharing-title">Share this constellation</h2>
+    <p class="note">The link opens it here and invites people to make their own. The GIF loops, and works where SVG does not: chats, LinkedIn, Reddit.</p>
+    <p class="actions"><button type="button" class="primary" data-copy="link">Copy link</button> <button type="button" id="gif">Download GIF</button></p>
+    <button class="quiet">Close</button>
+  </form>
+</dialog>
 <dialog id="manual" aria-labelledby="manual-title">
   <form method="dialog">
     <h2 id="manual-title">Copy this text</h2>

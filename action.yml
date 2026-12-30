@@ -1,5 +1,6 @@
-name: Git Orbit
-description: Grow a deterministic pixel-art constellation from a GitHub profile.
+# GitHub Marketplace refuses "Git Orbit": an account already has that name.
+name: Git Orbit Profile
+description: Pick your world, from Earth to a black hole, and watch your GitHub activity orbit it on your profile.
 branding:
   icon: globe
   color: blue
@@ -37,7 +38,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       with:
         node-version: '22'
     - name: Build Git Orbit

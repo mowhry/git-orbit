@@ -19,7 +19,7 @@ commits it to your profile repository.
 [![The studio: a live preview, install steps, and every planet to choose from](docs/studio.png)](https://mowhry.github.io/git-orbit/)
 
 Type your username to see your own constellation, click on what you like, and let the studio
-fill in the file for you. Come back any time to change your look, or share it with a link. Prefer to do it by hand? Everything is below.
+fill in the file for you. Come back any time to change your look, or share it with a link or a GIF. Prefer to do it by hand? Everything is below.
 
 **[1. Pick a look](#1-pick-a-look)** ·
 **[2. Add it to your profile](#2-add-it-to-your-profile)** ·
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref_name }}
       - uses: mowhry/git-orbit@v1
@@ -336,7 +336,7 @@ Quiet periods never remove the satellites you have earned.
 - **How do I remove it?** Delete `.github/workflows/orbit.yml`, the `output` folder, and
   the image line in your README.
 
-Still stuck? [Open an issue](https://github.com/mowhry/git-orbit/issues).
+Still stuck? [Report a problem](https://github.com/mowhry/git-orbit/issues/new?template=problem.yml).
 
 ---
 

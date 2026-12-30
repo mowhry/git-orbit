@@ -1,0 +1,29 @@
+name: Report a problem
+description: The image does not show, a run fails, or the studio does something odd.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: The [Help section](https://github.com/mowhry/git-orbit#help) answers the most common questions.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: username
+    attributes:
+      label: GitHub username of the constellation
+      placeholder: octocat
+  - type: input
+    id: run
+    attributes:
+      label: Link to the failed run
+      description: In your profile repository, open Actions and choose the red run.
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Your orbit.yml, or the link of your look in the studio
+      description: Do not paste any token.
+      render: yaml
