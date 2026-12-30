@@ -42,17 +42,19 @@ export function surprise(random: () => number): Selection {
   }, { preset: 'classic', overrides: {} });
 }
 
-/** A link that reopens the page exactly as it is. */
-export function toHash(username: string, { preset, overrides }: Selection): string {
+/** A link that reopens the page exactly as it is. With a guest instead of a username, it shows
+ * someone's constellation to other people, who are then invited to make their own. */
+export function toHash(username: string, { preset, overrides }: Selection, guest = ''): string {
   const query = new URLSearchParams();
   if (username) query.set('user', username);
+  else if (guest) query.set('view', guest);
   query.set('preset', preset);
   for (const option of OPTIONS) if (overrides[option]) query.set(option, overrides[option].replace('#', ''));
   return `#${query}`;
 }
 
 /** Links can be old or edited by hand: anything unknown is ignored, one value at a time. */
-export function fromHash(hash: string): { username: string; selection: Selection } {
+export function fromHash(hash: string): { username: string; guest: string; selection: Selection } {
   const query = new URLSearchParams(hash.replace(/^#/, '')), preset = query.get('preset') ?? '';
   let selection: Selection = { preset: PRESET_NAMES.find(name => name === preset) ?? 'classic', overrides: {} };
   for (const option of OPTIONS) {
@@ -60,7 +62,7 @@ export function fromHash(hash: string): { username: string; selection: Selection
     if (!value || value === 'random') continue;
     try { selection = choose(selection, option, value); } catch { /* keep the preset's value */ }
   }
-  return { username: query.get('user') ?? '', selection };
+  return { username: query.get('user') ?? '', guest: query.get('view') ?? '', selection };
 }
 
 /** The published workflow with its style block rewritten, and its trigger when the default

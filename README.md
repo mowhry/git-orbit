@@ -1,10 +1,10 @@
 # git-orbit
 
-> Build your GitHub constellation.
+> Pick your world, from Earth to a black hole, and watch your GitHub activity orbit it.
 
-**Turn your GitHub activity into a living pixel-art scene for your profile.** Satellites
-appear and evolve as you commit, review, and open pull requests. You choose the world
-they orbit: Earth, Mars, a black hole, a wormhole, and more.
+**A living pixel-art scene for your GitHub profile.** Choose one of twelve worlds and the fleet
+that flies around it. Your satellites appear and evolve as you commit, review, and open pull
+requests.
 
 [![Tests](https://github.com/mowhry/git-orbit/actions/workflows/ci.yml/badge.svg)](https://github.com/mowhry/git-orbit/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -14,12 +14,12 @@ they orbit: Earth, Mars, a black hole, a wormhole, and more.
 Free, no server, no token to create: GitHub Actions redraws your image every day and
 commits it to your profile repository.
 
-### [Design yours in the studio →](https://mowhry.github.io/git-orbit/)
+### [See yours in the studio →](https://mowhry.github.io/git-orbit/)
 
 [![The studio: a live preview, install steps, and every planet to choose from](docs/studio.png)](https://mowhry.github.io/git-orbit/)
 
-Click on what you like, watch it move, and let the studio fill in the file for you. Come
-back any time to change your look. Prefer to do it by hand? Everything is below.
+Type your username to see your own constellation, click on what you like, and let the studio
+fill in the file for you. Come back any time to change your look, or share it with a link. Prefer to do it by hand? Everything is below.
 
 **[1. Pick a look](#1-pick-a-look)** ·
 **[2. Add it to your profile](#2-add-it-to-your-profile)** ·
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
-      - uses: mowhry/git-orbit@master
+      - uses: mowhry/git-orbit@v1
         with:
           username: ${{ github.repository_owner }}
           output-dir: output

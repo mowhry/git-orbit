@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-30
+
+- The studio shows your own constellation as soon as you type your username: the exact one
+  when git-orbit is on your profile, an estimate from public activity otherwise.
+- **Share** copies a link that shows your constellation and invites people to make theirs.
+- The profile workflow uses `mowhry/git-orbit@v1`. If yours still says `@master`, change it to
+  `@v1`, or copy it again from the studio.
+- A release now publishes the action and the studio together.
+
+## 1.0.0 — 2026-12-30
 
 - Studio: a web page to design a constellation with a live preview, share the look as a
   link, and install or update it on GitHub. It runs the engine in the browser.

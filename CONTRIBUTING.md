@@ -44,7 +44,7 @@ identity: it must stay byte-identical.
 The studio (`studio/`) runs the compiled engine in the browser, so everything reachable
 from `studio/studio.ts` must stay free of Node APIs; `npm run site` fails otherwise. New
 values appear there on their own. `npm run studio` serves it locally, and
-`.github/workflows/pages.yml` publishes it from `master`.
+the **Release** workflow publishes it. It reads real activity through `studio/activity.ts`.
 
 After changing assets:
 

@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PRESETS, resolveStyle, STYLE_CHOICES } from '../src/index.js';
+import { estimate, readActivity } from '../studio/activity.js';
+import { calculateOrbitState } from '../src/index.js';
 import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, type Selection } from '../studio/model.js';
 
 const template = await readFile('examples/profile-workflow.yml', 'utf8');
 /** The `with:` inputs of the Orbit step, as the action would receive them. */
-const inputs = (yaml: string) => Object.fromEntries([...yaml.split('- uses: mowhry/git-orbit@master')[1]!.split('- name:')[0]!
+const inputs = (yaml: string) => Object.fromEntries([...yaml.split('- uses: mowhry/git-orbit@v1')[1]!.split('- name:')[0]!
   .matchAll(/^ {10}([a-z-]+): (.+)$/gm)].map(([, key, value]) => [key!, value!.replace(/^'|'$/g, '')]));
 
 test('the page previews the same stages as the example gallery', async () => {
@@ -49,7 +51,7 @@ test('shared links restore the look and ignore anything unknown', () => {
   let state = 3;
   for (let i = 0; i < 50; i++) {
     const selection = surprise(() => (state = state * 16807 % 2147483647) / 2147483647);
-    assert.deepEqual(fromHash(toHash('octocat', selection)), { username: 'octocat', selection });
+    assert.deepEqual(fromHash(toHash('octocat', selection)), { username: 'octocat', guest: '', selection });
   }
   assert.deepEqual(fromHash('#preset=__proto__&body=marz&sky=random&colors=%22onload&satellites=ufo&other=1').selection,
     { preset: 'classic', overrides: { satellites: 'ufo' } });
@@ -95,4 +97,49 @@ test('the page has every element its script looks up', async () => {
   // The colour picker is the one control the script creates itself.
   for (const [, id] of script.matchAll(/\$(?:<\w+>)?\('([\w-]+)'\)/g))
     assert.ok(id === 'custom' || html.includes(`id="${id}"`), id);
+});
+
+test('a shared link shows an account without offering its install steps', () => {
+  const selection = choose({ preset: 'warp', overrides: {} }, 'body', 'mars');
+  assert.equal(toHash('', selection, 'octocat'), '#view=octocat&preset=warp&body=mars');
+  assert.deepEqual(fromHash('#view=octocat&preset=warp&body=mars'), { username: '', guest: 'octocat', selection });
+  assert.equal(toHash('mowhry', selection, 'octocat'), '#user=mowhry&preset=warp&body=mars');
+});
+
+const calendar = { total: { 2025: 226, 2026: 272 }, contributions: [
+  { date: '2026-12-28', count: 2 }, { date: '2026-12-29', count: 5 }, { date: '2026-12-31', count: 0 }] };
+
+test('the estimate never counts more contributions than the calendar', () => {
+  const activity = estimate(calendar, 7, 0, 16, '2026-12-30');
+  assert.deepEqual([activity.commits, activity.pullRequests, activity.reviews, activity.currentStreak], [491, 7, 0, 2]);
+  assert.equal(calculateOrbitState(activity).satelliteCount, 5);
+  const capped = estimate(calendar, 400, 400, 0, '2026-12-30');
+  assert.deepEqual([capped.commits, capped.pullRequests, capped.reviews], [0, 400, 98]);
+});
+
+test('real activity: the profile first, then an estimate, and honest failures', async () => {
+  const asked: string[] = [];
+  const web = (answers: Record<string, unknown>) => async (url: string) => {
+    asked.push(url);
+    const key = Object.keys(answers).find(part => url.includes(part));
+    if (!key) return new Response('', { status: 404 });
+    return typeof answers[key] === 'number' ? new Response('', { status: answers[key] }) : Response.json(answers[key]);
+  };
+  const activity = { commits: 9, pullRequests: 1, reviews: 0, privateContributions: 330, starsReceived: 0, accountAgeDays: 5, currentStreak: 0 };
+  assert.deepEqual(await readActivity('octocat', web({ '.orbit-state/octocat.json': { version: 1, activity } }), '2026-12-30'), { activity, source: 'profile' });
+  assert.equal(asked.length, 1, 'nothing else is asked when the profile has the figures');
+
+  const found = await readActivity('octocat', web({ jogruber: calendar, 'q=author': { total_count: 7 }, 'q=reviewed-by': 403, '/repos': [{ stargazers_count: 16 }] }), '2026-12-30');
+  assert.ok(typeof found === 'object' && found.source === 'minimum', 'a refused search is not a zero');
+  assert.deepEqual([found.activity.commits, found.activity.pullRequests, found.activity.reviews, found.activity.starsReceived], [491, 7, 0, 16]);
+  const whole = await readActivity('octocat', web({ jogruber: calendar, 'search/issues': { total_count: 0 } }), '2026-12-30');
+  assert.ok(typeof whole === 'object' && whole.source === 'estimate');
+  assert.equal(await readActivity('nobody', web({}), '2026-12-30'), 'missing');
+  assert.equal(await readActivity('octocat', web({ jogruber: 503 }), '2026-12-30'), 'unavailable');
+  assert.equal(await readActivity('octocat', async () => { throw new Error('offline'); }, '2026-12-30'), 'unavailable');
+});
+
+test('the version to release has notes', async () => {
+  const { version } = JSON.parse(await readFile('package.json', 'utf8')) as { version: string };
+  assert.match(await readFile('CHANGELOG.md', 'utf8'), new RegExp(`^## ${version.replaceAll('.', '\\.')} `, 'm'));
 });
