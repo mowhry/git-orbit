@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: The [Help section](https://github.com/mowhry/git-orbit#help) answers the most common questions.
+      value: The [Help section](https://github.com/mowhry/git-orbit/blob/master/docs/GUIDE.md#help) answers the most common questions.
   - type: textarea
     id: problem
     attributes:

@@ -1,8 +1,42 @@
 # Advanced usage
 
+To put a constellation on your profile, use the [studio](https://mowhry.github.io/git-orbit/) or the
+[guide](GUIDE.md). This page covers the action inputs, the command line, and the data.
+
+## GitHub Action inputs
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `username` | Repository owner | GitHub account to render |
+| `github-token` | `${{ github.token }}` | Token used to read the GitHub API |
+| `output-dir` | `output` | Destination for images and persistent activity data |
+| `preset`, `theme`, `body`, `satellites`, `colors`, `orbits`, `sky` | Original look | See [every option](GUIDE.md#every-option) |
+
+The action generates:
+
+```text
+output/
+├── orbit.svg
+├── orbit-static.svg
+└── .orbit-state/
+    └── your-username.json
+```
+
+The action renders files; the example workflow commits them. Activity snapshots
+contain aggregate metrics and a fetch timestamp, never the token.
+
 ## CLI
 
-After `npm ci && npm run build`:
+Requires **Node.js 22 or later** and npm:
+
+```sh
+git clone https://github.com/mowhry/git-orbit.git
+cd git-orbit
+npm ci
+npm run build
+```
+
+`--demo` uses sample activity, without a token or a network connection.
 
 ```sh
 node dist/src/cli.js mowhry --demo > orbit.svg
@@ -38,7 +72,7 @@ node dist/src/cli.js mowhry --demo --preset random -o orbit.svg
 | `--orbits` | Orbit lines, `none` to hide them |
 | `--sky` | Scenery behind the stars |
 
-`--help` lists every value, and `examples/styles/index.html` shows them. `random` draws a
+The [guide](GUIDE.md#every-option) shows every value, and `--help` lists them. `random` draws a
 value from the username: the result is personal and does not change from one run to the
 next. Style has no effect on progression.
 
@@ -58,12 +92,18 @@ Weights, thresholds, satellite levels, and effects can be configured in
 score. For readability, the cap is 21 satellites across four orbital planes, with at most
 six satellites per plane.
 
+## Rendering
+
+The same username, visual state, style, and engine version produce identical SVG bytes. Images
+are **800 × 400** and contain everything they need: no scripts, no external resources. The
+animation runs in CSS and respects `prefers-reduced-motion`; `--static` removes it.
+
 ## Collection and cache
 
 GraphQL is queried year by year, with non-overlapping windows. Commits, pull requests,
 and reviews are the contributions counted by GitHub, not every Git object on every
 branch. Collection paginates through owned public repositories to count their stars.
-Missing activity is never invented.
+Missing activity is never invented. Only personal accounts are supported, not organizations.
 
 Private work is counted through `restrictedContributionsCount`, a total that GitHub only
 shares when the user shows private contributions on their profile. It does not say what the

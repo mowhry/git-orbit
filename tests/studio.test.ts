@@ -68,8 +68,8 @@ test('GitHub links carry the whole workflow without breaking out of the URL', ()
   assert.equal(editFileUrl('octocat', 'main'), 'https://github.com/octocat/octocat/edit/main/.github/workflows/orbit.yml');
 });
 
-test('the README shows the same line as the studio, and shared links have their picture', async () => {
-  assert.ok((await readFile('README.md', 'utf8')).includes(`\n${README_LINE}\n`));
+test('the guide shows the same line as the studio, and shared links have their picture', async () => {
+  assert.ok((await readFile('docs/GUIDE.md', 'utf8')).includes(`\n${README_LINE}\n`));
   const html = await readFile('studio/index.html', 'utf8'), png = await readFile('docs/social-preview.png');
   assert.ok(html.includes(`content="${STUDIO_URL}social-preview.png"`) && html.includes(`<link rel="canonical" href="${STUDIO_URL}">`));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], ['width', 'height'].map(side => Number(html.match(`og:image:${side}" content="(\\d+)"`)![1])));

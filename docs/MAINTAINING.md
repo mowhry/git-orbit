@@ -2,7 +2,7 @@
 
 This guide is for the repository owner. To add a constellation to your own profile, use the
 [studio](https://mowhry.github.io/git-orbit/) or follow the
-[README](../README.md#2-add-it-to-your-profile).
+[guide](GUIDE.md#add-it-by-hand).
 
 This repository holds the engine, the action, and the studio. It does not draw anyone's
 constellation: each profile repository runs its own workflow and keeps its own `output/`
