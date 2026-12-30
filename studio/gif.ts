@@ -4,8 +4,15 @@
 export const FRAMES = 128;
 export const SECONDS = FRAMES / 16;
 
+/** How many times an animation plays during the loop. The body has two lines of frames, hence two of
+ * its short animations; the ship crosses the scene twice per lap. */
+function plays(name: string): number {
+  if (name === 'led' || name.endsWith('-turn') || /^ship-(x|y|side|pose-\d|shuttle-\d)$/.test(name)) return 2;
+  return name === 'ship-flame' ? SECONDS : name === 'ship-window' || name === 'ship-light' ? SECONDS / 2 : 1;
+}
+
 /** The scene frozen at a moment of the loop, from 0 to 1. Every craft flies exactly one lap and
- * the body turns once (it has two lines of frames, hence two of its short animations), so the last frame meets the first; at their real pace that would take minutes. */
+ * the body turns once, so the last frame meets the first; at their real pace that would take minutes. */
 export function freeze(svg: string, moment: number): string {
   return svg
     // Relays are timed on the real pace of two craft.
@@ -13,7 +20,7 @@ export function freeze(svg: string, moment: number): string {
     .replace(/ style="animation-delay:(-?[\d.]+s)"/g, ' style="--delay:$1"')
     .replace(/@media\(prefers-reduced-motion:reduce\)\{[^}]*\}\}/, '')
     .replace(/animation:([\w-]+) ([\d.]+)s([^;}"]*)/g, (rule, name: string, duration: string) =>
-      `${rule};animation-play-state:paused;animation-delay:calc(var(--delay,0s) - ${duration}s*(1 + ${name === 'led' || name.endsWith('-turn') ? 2 : 1}*var(--moment)))`)
+      `${rule};animation-play-state:paused;animation-delay:calc(var(--delay,0s) - ${duration}s*(1 + ${plays(name)}*var(--moment)))`)
     .replace('style="image-rendering', `style="--moment:${moment};image-rendering`);
 }
 

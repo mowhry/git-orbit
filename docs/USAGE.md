@@ -89,8 +89,9 @@ node dist/src/cli.js mowhry --demo --config examples/progression.json -o orbit.s
 
 Weights, thresholds, satellite levels, and effects can be configured in
 [`examples/progression.json`](../examples/progression.json). Stars are excluded from the
-score. For readability, the cap is 21 satellites across four orbital planes, with at most
-six satellites per plane.
+score. For readability, the default is at most 12 satellites, three on each of the four orbits; the
+layout accepts up to 21, with six per orbit. The mothership then shows further progress, with one
+section for each of the `mothershipThresholds`.
 
 ## Rendering
 

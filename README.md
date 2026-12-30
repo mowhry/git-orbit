@@ -38,12 +38,12 @@ Twelve worlds, eight kinds of spacecraft, and any colour you like:
 
 ## How it grows
 
-| 1 satellite | 21 satellites, the maximum |
+| 1 satellite | 12 satellites and a mothership |
 | :---: | :---: |
 | ![First satellite](examples/constellations/new-static.svg) | ![Mature constellation](examples/constellations/veteran-static.svg) |
 
-Commits, pull requests, and reviews add satellites and upgrade them. Quiet periods never take
-them away. [How points work](docs/GUIDE.md#how-it-grows)
+Commits, pull requests, and reviews add satellites and upgrade them. Then they build your
+mothership, section by section. Quiet periods never take anything away. [How points work](docs/GUIDE.md#how-it-grows)
 
 ## Help
 

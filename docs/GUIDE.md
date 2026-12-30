@@ -248,7 +248,7 @@ The default is `dots`.
 | 1 satellite | 8 satellites |
 | :---: | :---: |
 | ![First satellite](../examples/constellations/new-static.svg) | ![Active constellation](../examples/constellations/active-static.svg) |
-| **14 satellites** | **21 satellites, the maximum** |
+| **12 satellites, and a first ship** | **12 satellites and a mothership** |
 | ![Expanding constellation](../examples/constellations/growing-static.svg) | ![Mature constellation](../examples/constellations/veteran-static.svg) |
 
 Satellites unlock gradually, and every kind of spacecraft evolves through four levels:
@@ -274,6 +274,24 @@ Satellites unlock gradually, and every kind of spacecraft evolves through four l
   </tr>
 </table>
 
+Twelve satellites is the maximum, so that each one stays easy to see. Your activity then builds
+one great ship, a section at a time:
+
+<table>
+  <tr>
+    <td align="center"><img src="../assets/mothership/level-1.svg" width="192" height="96" alt="Mothership, level 1"><br><sub>2,500 points: crew module</sub></td>
+    <td align="center"><img src="../assets/mothership/level-2.svg" width="192" height="96" alt="Mothership, level 2"><br><sub>5,000 points: engines</sub></td>
+    <td align="center"><img src="../assets/mothership/level-3.svg" width="192" height="96" alt="Mothership, level 3"><br><sub>9,000 points: solar wings</sub></td>
+    <td align="center"><img src="../assets/mothership/level-4.svg" width="192" height="96" alt="Mothership, level 4"><br><sub>16,000 points: habitat ring</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="../assets/mothership/level-5.svg" width="192" height="96" alt="Mothership, level 5"><br><sub>25,000 points: fuel tanks</sub></td>
+    <td align="center"><img src="../assets/mothership/level-6.svg" width="192" height="96" alt="Mothership, level 6"><br><sub>45,000 points: antenna and dock</sub></td>
+    <td align="center"><img src="../assets/mothership/level-7.svg" width="192" height="96" alt="Mothership, level 7"><br><sub>70,000 points: bridge and second wings</sub></td>
+    <td align="center"><img src="../assets/mothership/level-8.svg" width="192" height="96" alt="Mothership, level 8"><br><sub>100,000 points: golden flagship</sub></td>
+  </tr>
+</table>
+
 | GitHub activity | Visual effect |
 | --- | --- |
 | Commits | Main source of growth: 1 point per commit |
@@ -283,7 +301,7 @@ Satellites unlock gradually, and every kind of spacecraft evolves through four l
 | Stars received | A richer star field, without adding satellites |
 | Current streak | Brighter LEDs, radio signals, and slightly faster movement |
 
-Quiet periods never remove the satellites you have earned.
+The twelfth satellite arrives at 4,000 points. Quiet periods never remove what you have earned.
 
 ## Help
 

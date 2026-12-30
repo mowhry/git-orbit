@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { calculateOrbitState, DEFAULT_CONFIG, normalizeActivity, retainProgress } from '../src/index.js';
 import type { GitHubActivity } from '../src/types.js';
 import { readFile } from 'node:fs/promises';
-import { renderScene } from '../src/renderer/scene.js';
 
 const zero: GitHubActivity = { commits: 0, pullRequests: 0, reviews: 0, starsReceived: 0, accountAgeDays: 0 };
 
@@ -29,17 +28,20 @@ test('more cumulative activity cannot remove permanent progress', () => {
   let before = calculateOrbitState(zero);
   for (let n = 0; n < 100000; n += 73) {
     const s = calculateOrbitState({ ...zero, commits: n, pullRequests: n / 100, reviews: n / 10 });
-    assert.ok(s.satelliteCount >= before.satelliteCount && s.satelliteCount <= 21);
+    assert.ok(s.satelliteCount >= before.satelliteCount && s.satelliteCount <= 12);
     assert.ok(s.satelliteTier >= before.satelliteTier && s.satelliteTier <= 4);
+    assert.ok(s.mothershipLevel >= before.mothershipLevel && s.mothershipLevel <= 8);
     assert.ok(s.orbitCount >= before.orbitCount && s.orbitCount <= 4);
     before = s;
   }
 });
 test('extreme values saturate, and progress continues after satellite cap', () => {
   const s = calculateOrbitState({ ...zero, commits: Number.MAX_VALUE });
-  assert.ok(Number.isFinite(s.score)); assert.equal(s.satelliteCount, 21); assert.equal(s.satelliteTier, 4);
+  assert.ok(Number.isFinite(s.score)); assert.equal(s.satelliteCount, 12); assert.equal(s.satelliteTier, 4); assert.equal(s.mothershipLevel, 8);
   assert.equal(calculateOrbitState({ ...zero, commits: 50000 }).satelliteTier, 3);
   assert.equal(calculateOrbitState({ ...zero, commits: 60000 }).satelliteTier, 4);
+  for (const [commits, level] of [[2499, 0], [2500, 1], [30000, 5], [99999, 7], [100000, 8]])
+    assert.equal(calculateOrbitState({ ...zero, commits: commits! }).mothershipLevel, level);
 });
 test('progression can be tuned independently of the renderer', () => {
   const s = calculateOrbitState({ ...zero, commits: 5 }, { ...DEFAULT_CONFIG,
@@ -82,12 +84,11 @@ test('bad fixture metrics are rejected instead of generating malformed SVG', () 
     assert.throws(() => normalizeActivity({ ...zero, commits: n }));
 });
 
-test('gallery grows through an intermediate stage and caps at the former veteran scene', async () => {
+test('gallery grows from one satellite to a full fleet, then through the mothership', async () => {
   const states = await Promise.all(['new', 'active', 'growing', 'veteran', 'extreme'].map(async name =>
     calculateOrbitState(normalizeActivity(JSON.parse(await readFile(`fixtures/${name}.json`, 'utf8'))))));
-  assert.deepEqual(states.map(s => s.satelliteCount), [1, 8, 14, 21, 21]);
-  assert.deepEqual(states.map(s => s.orbitCount), [1, 2, 3, 4, 4]);
+  assert.deepEqual(states.map(s => s.satelliteCount), [1, 8, 12, 12, 12]);
+  assert.deepEqual(states.map(s => s.orbitCount), [1, 3, 4, 4, 4]);
+  assert.deepEqual(states.map(s => s.mothershipLevel), [0, 0, 2, 5, 8]);
   assert.deepEqual(states.map(s => s.satelliteTier), [1, 2, 3, 4, 4]);
-  assert.equal(renderScene('mowhry', states[3]!), renderScene('mowhry', states[4]!),
-    'extreme activity must not make the final scene busier');
 });

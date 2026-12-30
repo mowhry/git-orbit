@@ -3,6 +3,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { HULL } from './art/palette.mjs';
+import { draw as drawMothership, LEVELS } from './art/mothership.mjs';
 import { framesToPng, isSolid, pixelsToSvg } from './art/encode.mjs';
 
 // The names users type. Order is the order of the help text and of the gallery.
@@ -58,6 +59,14 @@ for (const name of satelliteNames) {
   satellites[name] = { led, directional, tiers };
 }
 
+// Sections of the mothership, level after level. The files in assets/ are pictures for the guide.
+const mothership = [];
+for (let level = 1; level <= LEVELS; level++) {
+  const art = drawMothership(level);
+  await asset(`mothership/level-${level}`, 'ship', 96, 48, `<g transform="translate(50 26)">${art.side}${art.flames[0] ?? ''}${art.windows[0] ?? ''}${art.lights.join('')}${art.shuttles.join('')}</g>`);
+  mothership.push(art);
+}
+
 const effects = await asset('effects/star', 'star', 7, 7, rect(3, 0, 1, 7, 'currentColor') + rect(0, 3, 7, 1, 'currentColor') + rect(2, 2, 3, 3, 'currentColor'))
   + await asset('effects/signal', 'signal', 10, 10, '<path d="M1 1h2v2h2v2h2v2h2v2H8V8H6V6H4V4H2V2H1z" fill="currentColor"/>');
 
@@ -78,11 +87,17 @@ export interface SatelliteArt {
   /** Drawn flying to the right, and mirrored while it travels left. */
   directional: boolean;
 }
+/** Pieces of SVG around 0,0, one for each state of what moves on the ship. */
+export interface MothershipArt {
+  side: string; turns: string[]; flames: string[]; windows: string[]; lights: string[]; shuttles: string[];
+}
 export const HULL = ${JSON.stringify(HULL)};
 export const EFFECTS = ${JSON.stringify(effects)};
 export const BODIES: Record<typeof BODY_NAMES[number], BodyArt> = {
 ${entries(bodies)}};
 export const SATELLITES: Record<typeof SATELLITE_NAMES[number], SatelliteArt> = {
 ${entries(satellites)}};
+export const MOTHERSHIP: readonly MothershipArt[] = [
+${mothership.map(art => `  ${JSON.stringify(art)},\n`).join('')}];
 `);
-console.log(`Wrote ${bodyNames.length} central bodies, ${satelliteNames.length} spacecraft with four tiers each, and effects.`);
+console.log(`Wrote ${bodyNames.length} central bodies, ${satelliteNames.length} spacecraft with four tiers each, a mothership with ${LEVELS} levels, and effects.`);

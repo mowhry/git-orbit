@@ -21,7 +21,10 @@ const TITLES: Record<Option, [title: string, hint: string]> = {
   sky: ['Sky', 'Nebulas and galaxies are shaped by your username.'],
   orbits: ['Orbits', 'The lines satellites follow.'],
 };
-const STAGE_LABELS: Record<Stage, string> = { new: '1 satellite', active: '8', growing: '14', veteran: '21' };
+/** What an account has earned, in words. */
+const earned = ({ satelliteCount, mothershipLevel }: OrbitState): string =>
+  `${satelliteCount} ${satelliteCount === 1 ? 'satellite' : 'satellites'}${mothershipLevel ? ` and a mothership, level ${mothershipLevel} of 8` : ''}`;
+const STAGE_LABELS: Record<Stage, string> = { new: '1 satellite', active: '8', growing: '12', veteran: 'Mothership' };
 const LABELS: Record<string, string> = { neptune: 'Ice giant', lava: 'Lava world', alien: 'Alien world', sun: 'Star',
   cubesat: 'CubeSat', ufo: 'UFO', none: 'Hidden' };
 
@@ -227,7 +230,7 @@ function drawSource(state: OrbitState): void {
   mine.nextElementSibling!.textContent = owner() ? 'Yours' : name ?? '';
   check('stage', stage);
   const atLeast = found?.source === 'minimum' ? 'at least ' : '';
-  const satellites = `${state.satelliteCount} ${state.satelliteCount === 1 ? 'satellite' : 'satellites'}`;
+  const satellites = earned(state);
   const message = username && !owner() ? 'That is not a valid GitHub username.'
     : !name ? 'Sample activity. Enter your username to see yours.'
     : !reading ? 'Reading the public activity of this account…'
@@ -275,7 +278,7 @@ function drawConstellation(): void {
   drawSource(state);
   cancelAnimationFrame(preview);
   preview = requestAnimationFrame(() => void show($('preview'), renderScene(seed(), state, { ...style }),
-    `${label(style.body)} with ${state.satelliteCount} ${state.satelliteCount === 1 ? 'satellite' : 'satellites'}, preview`));
+    `${label(style.body)} with ${earned(state)}, preview`));
 }
 
 let saving: ReturnType<typeof setTimeout> | undefined;

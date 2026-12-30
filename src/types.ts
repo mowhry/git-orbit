@@ -21,6 +21,8 @@ export interface OrbitState {
   starDensity: number;
   communicationLevel: number;
   activityLevel: number;
+  /** Sections of the mothership, from 0 (no ship) to 8. */
+  mothershipLevel: number;
 }
 
 export interface Satellite {
