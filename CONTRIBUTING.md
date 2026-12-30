@@ -12,6 +12,24 @@ Tests use mocked GitHub responses: no token or external account is required. To 
 real data collection, set `GITHUB_TOKEN`, then run
 `npm run generate -- YOUR-USERNAME --output orbit.svg`.
 
+## Where things are
+
+```text
+src/github/        GitHub collection, normalization, and caching
+src/progression/   Activity-to-visual-state mapping
+src/style.ts       Style options, presets, and validation
+src/renderer/      Central bodies, satellites, liveries, skies, and SVG output
+studio/            The web page that designs a constellation
+scripts/art/       Source drawings, one file per body or spacecraft
+assets/            Exported pixel artwork and animation frames
+fixtures/          Sample activity data
+examples/          Generated scenes and the profile workflow
+tests/             Progression, rendering, API, cache, CLI, and repository tests
+```
+
+The engine has no runtime dependency. `npm run studio` serves the studio on
+`http://127.0.0.1:4000/`.
+
 ## Changing the rendering
 
 The pipeline stays separated: collection → normalized metrics → progression → SVG
@@ -34,8 +52,8 @@ Source drawings live in `scripts/art/`, one file per body or spacecraft:
   right: it turns around when it travels left.
 
 Then add the name to `scripts/build-assets.mjs`. It appears in the help, validation,
-tests, and gallery. The README is updated by hand, and a test checks that it lists every
-value. Do not use `Math.pow` or `Math.exp` in a drawing: their results can vary between
+tests, and gallery. `docs/GUIDE.md` is updated by hand, and a test checks that it lists
+every value. Do not use `Math.pow` or `Math.exp` in a drawing: their results can vary between
 Node versions.
 
 Liveries are in `src/renderer/liveries.ts`, backgrounds in `themes.ts`, skies in
@@ -44,8 +62,7 @@ identity: it must stay byte-identical.
 
 The studio (`studio/`) runs the compiled engine in the browser, so everything reachable
 from `studio/studio.ts` must stay free of Node APIs; `npm run site` fails otherwise. New
-values appear there on their own. `npm run studio` serves it locally, and
-the **Release** workflow publishes it. It reads real activity through `studio/activity.ts`.
+values appear there on their own. The **Release** workflow publishes it. It reads real activity through `studio/activity.ts`.
 
 After changing assets:
 
