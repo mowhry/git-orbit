@@ -2,7 +2,7 @@ import { sphere } from '../sphere.mjs';
 
 /** A deep blue ice giant: steeply tilted bands, methane cirrus, a dark storm and one thin icy ring. */
 export const label = 'ice giant';
-export const width = 96, height = 72, frameCount = 72, duration = 72;
+export const width = 96, height = 72, frameCount = 144, duration = 18;
 
 const RAD = Math.PI / 180, TILT = 24 * RAD;
 const deep = ['#141440', '#20276f', '#2a3f9f', '#3459c4'];

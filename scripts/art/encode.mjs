@@ -36,20 +36,23 @@ function chunk(type, data) {
 }
 
 /**
- * Lay equally sized frames side by side in one indexed PNG. An indexed strip keeps true
+ * Lay equally sized frames out in one indexed PNG, line after line. An indexed sheet keeps true
  * sphere projections much smaller than one SVG per frame.
  */
-export function framesToPng(frames) {
-  const height = frames[0].length, width = frames[0][0].length, stripWidth = frames.length * width;
+export function framesToPng(frames, rows) {
+  const height = frames[0].length, width = frames[0][0].length, columns = frames.length / rows, stripWidth = columns * width;
   const palette = new Map([[null, 0]]);
   for (const frame of frames) for (const row of frame) for (const color of row)
     if (!palette.has(color)) palette.set(color, palette.size);
   if (palette.size > 256) throw new Error(`${palette.size} colours exceed the indexed pixel-art palette.`);
-  const scanlines = Buffer.alloc((stripWidth + 1) * height);
-  for (let y = 0; y < height; y++) for (let f = 0; f < frames.length; f++) for (let x = 0; x < width; x++)
-    scanlines[y * (stripWidth + 1) + 1 + f * width + x] = palette.get(frames[f][y][x]);
+  const scanlines = Buffer.alloc((stripWidth + 1) * height * rows);
+  frames.forEach((frame, f) => {
+    const top = Math.floor(f / columns) * height, left = f % columns * width;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++)
+      scanlines[(top + y) * (stripWidth + 1) + 1 + left + x] = palette.get(frame[y][x]);
+  });
   const header = Buffer.alloc(13);
-  header.writeUInt32BE(stripWidth, 0); header.writeUInt32BE(height, 4);
+  header.writeUInt32BE(stripWidth, 0); header.writeUInt32BE(height * rows, 4);
   header[8] = 8; header[9] = 3; // 8-bit indexed color, no interlace.
   const colors = [...palette.keys()];
   const alpha = colors.map(color => color === null ? 0 : color.length === 9 ? parseInt(color.slice(7), 16) : 255);

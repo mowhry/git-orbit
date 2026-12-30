@@ -1,6 +1,6 @@
 /** A swirling portal: three arms pour into the rim, and the throat opens on a sky that is not ours. */
 export const label = 'wormhole';
-export const width = 88, height = 88, frameCount = 48, duration = 12;
+export const width = 88, height = 88, frameCount = 96, duration = 12;
 
 const TAU = Math.PI * 2, MIDDLE = (width - 1) / 2;
 const THROAT = 21.5, RIM = 31.6;

@@ -9,14 +9,12 @@ export interface ThemeColors {
   veil?: number;
   /** Meteor heads; the ink when absent. */
   spark?: string;
-  /** First row of the ground, where the sky stops. */
-  horizon?: number;
   /** Drawn over the plain background. */
   scenery?: () => string;
 }
 
 /** Sky colours from top to bottom, each fading into the next through a 2px ordered dither. */
-function ramp(steps: [y: number, color: string][], fade: number, end = 200): string {
+function ramp(steps: [y: number, color: string][], fade: number): string {
   return steps.map(([y, color]) => {
     let dots = '', lines = '';
     for (let row = 0; row < fade * 3; row += 2) {
@@ -25,26 +23,8 @@ function ramp(steps: [y: number, color: string][], fade: number, end = 200): str
       // Dashes restart with every subpath: a whole dithered row costs a dozen bytes.
       else if (density > 0 || !odd) dots += `M${odd ? 2 : 0} ${at + 1}H400`;
     }
-    return `<path stroke="${color}" stroke-width="2" stroke-dasharray="2" d="${dots}"/><path fill="${color}" d="${lines}M0 ${y + fade * 3}h400V${end}H0z"/>`;
+    return `<path stroke="${color}" stroke-width="2" stroke-dasharray="2" d="${dots}"/><path fill="${color}" d="${lines}M0 ${y + fade * 3}h400V200H0z"/>`;
   }).join('');
-}
-
-/** Perspective floor: rows spread out and columns fan away from the vanishing point. */
-function grid(horizon: number): string {
-  let columns = '';
-  const at = (i: number, y: number): number => Math.round(200 + i * (9 + (y - horizon) * 1.8));
-  for (let y = horizon + 1; y < 200; y++) {
-    let pen = -1;
-    for (let i = -22; i <= 22; i++) {
-      // Each row reaches the next one, so shallow columns stay unbroken steps.
-      const a = at(i, y), b = at(i, y + 1), x = Math.max(0, Math.min(a, b + 1)), end = Math.min(400, Math.max(a + 1, b));
-      if (x >= end) continue;
-      columns += `${pen < 0 ? `M${x} ${y}` : `m${x - pen} 0`}h${end - x}`;
-      pen = end;
-    }
-  }
-  const rows = [3, 7, 13, 21].map(y => `M0 ${horizon + y}h400v1H0z`).join('');
-  return `<path fill="#170a35" d="M0 ${horizon}h400V200H0z"/><path stroke="#421a68" transform="translate(0 .5)" d="${columns}"/><path fill="#6a2380" d="${rows}"/><path fill="#d0529c" d="M0 ${horizon}h400v1H0z"/>`;
 }
 
 /** Glowing specks, thinning out as they rise. */
@@ -92,10 +72,6 @@ export const THEMES = {
     bg: '#081030', ink: '#93b0e6', clouds: ['#152760', '#1b316f', '#294184'], spark: '#e6f0ff',
     scenery: () => ramp([[12, '#0a1338'], [50, '#0c1842'], [88, '#0e1c49'], [126, '#102051'], [164, '#12245a']], 12),
   },
-  synthwave: {
-    bg: '#120828', ink: '#d59cf2', clouds: ['#3a1566', '#491a72', '#602383'], spark: '#ffe3f6', horizon: 170,
-    scenery: () => ramp([[10, '#180a32'], [42, '#1f0c3c'], [72, '#280f47'], [100, '#30114e'], [124, '#391355'], [146, '#43155c']], 8, 170) + grid(170),
-  },
   ember: {
     bg: '#170a0a', ink: '#d39c7d', clouds: ['#371610', '#481c12', '#602818'], spark: '#ffe2b0',
     scenery: () => ramp([[30, '#1b0b0a'], [66, '#200d0b'], [102, '#27100b'], [136, '#2c120c'], [168, '#32140c']], 10) + embers(),
@@ -108,10 +84,6 @@ export const THEMES = {
 
 export type Theme = keyof typeof THEMES;
 export const THEME_NAMES = Object.keys(THEMES) as Theme[];
-
-export function horizon(theme: Theme): number {
-  return (THEMES[theme] as ThemeColors).horizon ?? 200;
-}
 
 export function background(theme: Theme): string {
   const { bg, scenery }: ThemeColors = THEMES[theme];

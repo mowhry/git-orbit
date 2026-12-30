@@ -2,7 +2,7 @@ import { noise, sphere } from '../sphere.mjs';
 
 /** A calm star: slow granulation, drifting sunspots, a breathing halo and looping prominences. */
 export const label = 'star';
-export const width = 96, height = 96, frameCount = 48, duration = 36;
+export const width = 96, height = 96, frameCount = 96, duration = 18;
 
 const RAD = Math.PI / 180, TURN = 2 * Math.PI;
 const heat = ['#e8591c', '#fb9328', '#ffb93f', '#ffd75f', '#fff0a4'];

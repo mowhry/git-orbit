@@ -28,8 +28,8 @@ function noise(seed: string, size: number): (x: number, y: number) => number {
 
 /** Three nested shades of cloud, with dithered rims and flat cores. Density runs from 0 to 3. */
 function clouds(theme: Theme, density: (x: number, y: number) => number): string {
-  const { clouds: colors, horizon = 200, veil }: ThemeColors = THEMES[theme];
-  const cells: number[] = [], rows = Math.floor(horizon / CELL);
+  const { clouds: colors, veil }: ThemeColors = THEMES[theme];
+  const cells: number[] = [], rows = Math.floor(200 / CELL);
   for (let y = 0; y < rows; y++) for (let x = 0; x < COLUMNS; x++) cells.push(density(x * CELL + 1, y * CELL + 1));
   const paint = (thinning: number): string[] => colors.map((_, shade) => {
     let d = '';
@@ -76,7 +76,6 @@ function nebula(username: string, theme: Theme): string {
 
 function galaxy(username: string, theme: Theme): string {
   const rng = makeRng(`${username}:sky:galaxy`), field = noise(`${username}:sky:galaxy:field`, 30);
-  const { horizon = 200 }: ThemeColors = THEMES[theme];
   const angle = (rng() < .5 ? -1 : 1) * (.36 + rng() * .2), cos = Math.cos(angle), sin = Math.sin(angle);
   const offset = (rng() - .5) * 24, bend = 6 + rng() * 8, phase = rng() * 6;
   const across = (x: number, y: number): number =>
@@ -92,7 +91,7 @@ function galaxy(username: string, theme: Theme): string {
     const along = (rng() - .5) * 440, spread = (rng() + rng() + rng() - 1.5) * 36;
     const v = spread + offset + bend * Math.sin(along / 60 + phase);
     const x = Math.round(200 + along * cos - v * sin), y = Math.round(100 + along * sin + v * cos);
-    if (x < 2 || x > 397 || y < 2 || y > horizon - 3) continue;
+    if (x < 2 || x > 397 || y < 2 || y > 197) continue;
     specks[i % 9 === 0 ? 2 : i % 3 === 0 ? 1 : 0] += `M${x} ${y}h1v1h-1z`;
   }
   return band + specks.map((d, i) => `<path fill="currentColor" opacity="${['.3', '.5', '.85'][i]}" d="${d}"/>`).join('');
@@ -113,7 +112,7 @@ function meteors(username: string, theme: Theme, animate: boolean): string {
     const trail = tones.map((d, tone) => `<path fill="currentColor" opacity="${['.9', '.6', '.35', '.15'][tone]}" d="${d}"/>`).join('');
     return `<g${i > 1 ? ' opacity="0"' : ''}${animate ? ` class="meteor" style="animation-delay:${start}s"` : ''}>${trail}<path fill="${spark}" d="M${x} ${y - 1}h2v2h-2z"/></g>`;
   }).slice(0, animate ? count : 2).join('');
-  const style = animate ? `<style>@keyframes meteor{0%{transform:translate(${way * -80}px,-40px);opacity:0}.6%{opacity:1}3.6%{opacity:1}5%,100%{transform:translate(${way * 140}px,70px);opacity:0}}.meteor{animation:meteor ${cycle}s linear infinite backwards}</style>` : '';
+  const style = animate ? `<style>@keyframes meteor{0%{transform:translate(${way * -80}px,-40px);opacity:0}.8929%{opacity:1}3.5714%{opacity:1}5.3571%,100%{transform:translate(${way * 140}px,70px);opacity:0}}.meteor{animation:meteor ${cycle}s steps(24,end) infinite backwards}</style>` : '';
   return style + streaks;
 }
 

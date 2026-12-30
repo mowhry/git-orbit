@@ -1,6 +1,6 @@
 /** A black hole seen almost edge-on: every pixel is a real light ray bent around the hole. */
 export const label = 'black hole';
-export const width = 128, height = 72, frameCount = 54, duration = 12;
+export const width = 128, height = 72, frameCount = 108, duration = 13.5;
 
 const TAU = Math.PI * 2;
 const SCALE = 4;                      // pixels per gravitational radius

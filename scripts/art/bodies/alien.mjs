@@ -1,7 +1,7 @@
 import { sphere, noise } from '../sphere.mjs';
 
 export const label = 'alien world';
-export const width = 72, height = 72, frameCount = 96, duration = 96;
+export const width = 72, height = 72, frameCount = 192, duration = 24;
 
 const SEA = ['#0c2f45', '#12606e', '#1c9a98', '#4fd3bd'];
 const LAND = ['#2c1747', '#54267a', '#8a3aa8', '#b95fd0'];

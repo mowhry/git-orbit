@@ -1,10 +1,11 @@
 /** Turns an animated constellation into a GIF, for places that do not play SVG. */
 
-export const SECONDS = 10;
-export const FRAMES = 100;
+/** The pace of the scene itself: 16 images per second. */
+export const FRAMES = 128;
+export const SECONDS = FRAMES / 16;
 
 /** The scene frozen at a moment of the loop, from 0 to 1. Every craft flies exactly one lap and
- * the body turns once, so the last frame meets the first; at their real pace that would take minutes. */
+ * the body turns once (it has two lines of frames, hence two of its short animations), so the last frame meets the first; at their real pace that would take minutes. */
 export function freeze(svg: string, moment: number): string {
   return svg
     // Relays are timed on the real pace of two craft.
@@ -12,7 +13,7 @@ export function freeze(svg: string, moment: number): string {
     .replace(/ style="animation-delay:(-?[\d.]+s)"/g, ' style="--delay:$1"')
     .replace(/@media\(prefers-reduced-motion:reduce\)\{[^}]*\}\}/, '')
     .replace(/animation:([\w-]+) ([\d.]+)s([^;}"]*)/g, (rule, name: string, duration: string) =>
-      `${rule};animation-play-state:paused;animation-delay:calc(var(--delay,0s) - ${duration}s*(1 + ${name === 'led' ? 2 : 1}*var(--moment)))`)
+      `${rule};animation-play-state:paused;animation-delay:calc(var(--delay,0s) - ${duration}s*(1 + ${name === 'led' || name.endsWith('-turn') ? 2 : 1}*var(--moment)))`)
     .replace('style="image-rendering', `style="--moment:${moment};image-rendering`);
 }
 
@@ -45,29 +46,35 @@ function compress(pixels: Uint8Array): Uint8Array {
   return Uint8Array.from(output);
 }
 
+/** The colors that cover the most pixels. Craft move by fractions of a pixel, so their edges add
+ * thousands of blended shades that nobody would miss. */
+export function mostUsed(frames: Iterable<Uint8ClampedArray>): number[] {
+  const counts = new Map<number, number>();
+  for (const rgba of frames) for (const pixel of new Uint32Array(rgba.slice().buffer)) counts.set(pixel, (counts.get(pixel) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 255).map(([color]) => color);
+}
+
 /** Collects frames of RGBA pixels. Each one stores only the rectangle that changed. */
 export class Gif {
-  private readonly palette: number[] = [];
   private readonly indices = new Map<number, number>();
   private readonly parts: Uint8Array<ArrayBuffer>[] = [];
   private previous: Uint32Array | undefined;
   /** Index 255 means "same as the frame before". */
   private static readonly SAME = 255;
 
-  constructor(private readonly width: number, private readonly height: number) {}
+  /** `palette` holds at most 255 colors; any other one becomes the nearest of them. */
+  constructor(private readonly width: number, private readonly height: number, private readonly palette: readonly number[]) {
+    palette.forEach((color, i) => this.indices.set(color, i));
+  }
 
   private index(pixel: number): number {
     let index = this.indices.get(pixel);
     if (index !== undefined) return index;
-    if (this.palette.length < Gif.SAME) index = this.palette.push(pixel) - 1;
-    else {
-      // Full: only in-between shades of fading lights are left, so the nearest color will do.
-      let best = Infinity;
-      this.palette.forEach((color, i) => {
-        const distance = [0, 8, 16].reduce((sum, shift) => sum + ((color >> shift & 255) - (pixel >> shift & 255)) ** 2, 0);
-        if (distance < best) { best = distance; index = i; }
-      });
-    }
+    let best = Infinity;
+    this.palette.forEach((color, i) => {
+      const distance = [0, 8, 16].reduce((sum, shift) => sum + ((color >> shift & 255) - (pixel >> shift & 255)) ** 2, 0);
+      if (distance < best) { best = distance; index = i; }
+    });
     this.indices.set(pixel, index!);
     return index!;
   }
@@ -112,21 +119,31 @@ export class Gif {
 
 /** Draw the whole loop. `progress` receives values from 0 to 1. */
 export async function record(svg: string, background: string, progress: (done: number) => void): Promise<Blob> {
-  const canvas = document.createElement('canvas');
-  canvas.width = 800;
-  canvas.height = 400;
-  const context = canvas.getContext('2d', { willReadFrequently: true })!, gif = new Gif(canvas.width, canvas.height);
-  for (let i = 0; i < FRAMES; i++) {
-    const image = new Image(), url = URL.createObjectURL(new Blob([freeze(svg, i / FRAMES)], { type: 'image/svg+xml' }));
+  const canvas = document.createElement('canvas'), { width, height } = Object.assign(canvas, { width: 800, height: 400 });
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  const pixels = (): Uint8ClampedArray => context.getImageData(0, 0, width, height).data;
+  // Browsers that resist tracking give back noise instead of what was drawn.
+  context.fillStyle = '#123456';
+  context.fillRect(0, 0, width, height);
+  if (pixels().some((value, i) => value !== [0x12, 0x34, 0x56, 255][i % 4])) throw new Error('This browser does not let pages read a drawing.');
+
+  const draw = async (frame: number): Promise<Uint8ClampedArray> => {
+    const image = new Image(), url = URL.createObjectURL(new Blob([freeze(svg, frame / FRAMES)], { type: 'image/svg+xml' }));
     try {
       image.src = url;
       await image.decode();
       context.fillStyle = background;
-      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillRect(0, 0, width, height);
       context.drawImage(image, 0, 0);
     } finally { URL.revokeObjectURL(url); }
-    gif.add(context.getImageData(0, 0, canvas.width, canvas.height).data, SECONDS * 100 / FRAMES);
-    progress((i + 1) / FRAMES);
+    return pixels();
+  };
+  const samples: Uint8ClampedArray[] = [], every = 16, steps = FRAMES + FRAMES / every;
+  for (let i = 0; i < FRAMES; i += every) { samples.push(await draw(i)); progress(samples.length / steps); }
+  const gif = new Gif(width, height, mostUsed(samples)), time = (frame: number): number => Math.round(frame * SECONDS * 100 / FRAMES);
+  for (let i = 0; i < FRAMES; i++) {
+    gif.add(await draw(i), time(i + 1) - time(i));
+    progress((samples.length + i + 1) / steps);
   }
   return gif.finish();
 }

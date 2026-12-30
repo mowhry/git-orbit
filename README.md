@@ -9,7 +9,7 @@ requests.
 [![Tests](https://github.com/mowhry/git-orbit/actions/workflows/ci.yml/badge.svg)](https://github.com/mowhry/git-orbit/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[![A black hole surrounded by golden probes](examples/presets/interstellar.svg)](https://mowhry.github.io/git-orbit/)
+[![A black hole surrounded by golden probes](examples/hero.svg)](https://mowhry.github.io/git-orbit/)
 
 Free, no server, no token to create: GitHub Actions redraws your image every day and
 commits it to your profile repository.
@@ -37,23 +37,23 @@ Each preset is a complete style. Remember the name of the one you like.
     <td align="center"><img src="examples/presets/warp.svg" width="400" alt="Wormhole, mixed fleet, galaxy"><br><code>preset: warp</code><br><sub>Wormhole, mixed fleet, galaxy</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/presets/synthwave.svg" width="400" alt="Saturn, neon sputniks, retro horizon"><br><code>preset: synthwave</code><br><sub>Saturn, neon sputniks, retro horizon</sub></td>
     <td align="center"><img src="examples/presets/invasion.svg" width="400" alt="Alien world, flying saucers, aurora"><br><code>preset: invasion</code><br><sub>Alien world, flying saucers, aurora</sub></td>
-  </tr>
-  <tr>
     <td align="center"><img src="examples/presets/red-planet.svg" width="400" alt="Mars, crimson rockets"><br><code>preset: red-planet</code><br><sub>Mars, crimson rockets</sub></td>
-    <td align="center"><img src="examples/presets/lighthouse.svg" width="400" alt="Pulsar, space telescopes, nebula"><br><code>preset: lighthouse</code><br><sub>Pulsar, space telescopes, nebula</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="examples/presets/lighthouse.svg" width="400" alt="Pulsar, space telescopes, nebula"><br><code>preset: lighthouse</code><br><sub>Pulsar, space telescopes, nebula</sub></td>
     <td align="center"><img src="examples/presets/moonshot.svg" width="400" alt="Moon, astronauts, meteors"><br><code>preset: moonshot</code><br><sub>Moon, astronauts, meteors</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="examples/presets/inferno.svg" width="400" alt="Lava world, golden stations, meteors"><br><code>preset: inferno</code><br><sub>Lava world, golden stations, meteors</sub></td>
+    <td align="center"><img src="examples/styles/body-saturn.svg" width="400" alt="Saturn with CubeSats"><br><code>body: saturn</code><br><sub>No preset: just pick a world</sub></td>
   </tr>
 </table>
 
 Two more: `classic` is the original Earth with its CubeSats, on a transparent background,
 and `random` draws a look from your username. It is yours, and it stays the same every day.
 
-*Previews use sample activity. Yours starts with the satellites you have earned.*
+*These pictures are stills, with sample activity: the real ones move, as at the top of this page.*
 
 ## 2. Add it to your profile
 
@@ -224,7 +224,6 @@ Use `mixed` for a fleet with a bit of everything.
     <td align="center"><img src="examples/styles/theme-midnight.svg" width="260" alt="midnight theme"><br><code>theme: midnight</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/styles/theme-synthwave.svg" width="260" alt="synthwave theme"><br><code>theme: synthwave</code></td>
     <td align="center"><img src="examples/styles/theme-ember.svg" width="260" alt="ember theme"><br><code>theme: ember</code></td>
     <td align="center"><img src="examples/styles/theme-aurora.svg" width="260" alt="aurora theme"><br><code>theme: aurora</code></td>
   </tr>
@@ -261,8 +260,8 @@ The default is `dots`.
 
 | Option | Values (default first) |
 | --- | --- |
-| `preset` | `classic`, `interstellar`, `warp`, `red-planet`, `moonshot`, `invasion`, `synthwave`, `lighthouse`, `inferno`, `random` |
-| `theme` | `transparent`, `dark`, `light`, `midnight`, `synthwave`, `ember`, `aurora` |
+| `preset` | `classic`, `interstellar`, `warp`, `red-planet`, `moonshot`, `invasion`, `lighthouse`, `inferno`, `random` |
+| `theme` | `transparent`, `dark`, `light`, `midnight`, `ember`, `aurora` |
 | `body` | `earth`, `moon`, `mars`, `jupiter`, `saturn`, `neptune`, `lava`, `alien`, `sun`, `black-hole`, `wormhole`, `pulsar`, `random` |
 | `satellites` | `cubesat`, `station`, `telescope`, `probe`, `sputnik`, `ufo`, `rocket`, `astronaut`, `mixed`, `random` |
 | `colors` | `classic`, `gold`, `crimson`, `emerald`, `violet`, `rose`, `mono`, `neon`, `mixed`, `random`, or a hex colour |
@@ -273,9 +272,9 @@ The default is `dots`.
 
 | 1 satellite | 8 satellites |
 | :---: | :---: |
-| ![First satellite](examples/constellations/new-dark.svg) | ![Active constellation](examples/constellations/active-dark.svg) |
+| ![First satellite](examples/constellations/new-static.svg) | ![Active constellation](examples/constellations/active-static.svg) |
 | **14 satellites** | **21 satellites, the maximum** |
-| ![Expanding constellation](examples/constellations/growing-dark.svg) | ![Mature constellation](examples/constellations/veteran-dark.svg) |
+| ![Expanding constellation](examples/constellations/growing-static.svg) | ![Mature constellation](examples/constellations/veteran-static.svg) |
 
 Satellites unlock gradually, and every kind of spacecraft evolves through four levels:
 

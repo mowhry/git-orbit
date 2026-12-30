@@ -2,7 +2,7 @@ import { sphere } from '../sphere.mjs';
 
 /** Cream, ochre and rust cloud bands, with the Great Red Spot riding along the southern belt. */
 export const label = 'Jupiter';
-export const width = 72, height = 72, frameCount = 96, duration = 72;
+export const width = 72, height = 72, frameCount = 192, duration = 24;
 
 const RAD = Math.PI / 180;
 // Each cloud material goes from night to full light.

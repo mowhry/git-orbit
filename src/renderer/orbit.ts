@@ -9,6 +9,18 @@ export const ORBITS = [
 ];
 export const TAU = 2 * Math.PI;
 
+/** Everything moves on one clock, this many times per second. Browsers draw the whole image again
+ * at each movement: moving together, about a pixel at a time, looks fluid and costs far less
+ * than sliding every part separately at 60 images per second. */
+export const TICKS = 16;
+/** Positions computed along a lap. */
+export const WAYPOINTS = 64;
+
+/** Seconds per lap, with the same whole number of ticks between any two waypoints. */
+export function lapTime({ speed }: Pick<Satellite, 'speed'>, activity: number): number {
+  return Math.max(1, Math.round(TICKS / WAYPOINTS / speed / (1 + activity * .06))) * WAYPOINTS / TICKS;
+}
+
 export function position(orbitIndex: number, angle: number): { x: number; y: number; depth: number } {
   const { rx, ry, tilt } = ORBITS[orbitIndex]!;
   const rotation = tilt * Math.PI / 180;
@@ -41,7 +53,7 @@ export function createSatellites(username: string, state: OrbitState): Satellite
     const ownRng = makeRng(`${username}:satellite:${id}`);
     return {
       id, orbitIndex, angle: phase + (id % capacity) * TAU / occupants,
-      speed: 1 / (80 + orbitIndex * 28),
+      speed: 1 / (44 + orbitIndex * 14),
       tier: Math.max(1, state.satelliteTier - (id % 5 === 4 ? 1 : 0)),
       variant: Math.floor(ownRng() * 3),
     };

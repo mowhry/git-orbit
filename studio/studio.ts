@@ -353,13 +353,13 @@ async function copyText(what: string): Promise<void> {
 
 /** Draw the constellation on screen as a GIF, on the page color chosen for the preview. */
 async function downloadGif(): Promise<void> {
-  const button = $<HTMLButtonElement>('gif'), text = button.textContent;
+  const button = $<HTMLButtonElement>('gif'), text = button.textContent, name = seed();
   button.disabled = true;
   try {
-    const svg = renderScene(seed(), calculateOrbitState(activity()), { ...current(selection) });
+    const svg = renderScene(name, calculateOrbitState(activity()), { ...current(selection) });
     const file = await record(svg, getComputedStyle($('preview')).backgroundColor, done => { button.textContent = `Drawing… ${Math.round(done * 100)}%`; });
     const url = URL.createObjectURL(file);
-    element('a', { href: url, download: `git-orbit-${seed()}.gif` }).click();
+    element('a', { href: url, download: `git-orbit-${name}.gif` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     $<HTMLDialogElement>('sharing').close();
     toast('GIF downloaded');

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0 — 2026-12-30
+
+- Smoother motion: planets have twice as many frames and turn faster, and satellites fly about
+  a pixel at a time.
+- Much lighter for the computers that show it: everything now moves on one clock, 16 times per
+  second. In Firefox, a constellation takes 2.4 to 3.2 times less processor time.
+- GIFs play at the same pace, and keep their exact colors with a full fleet.
+- **Removed:** the `synthwave` preset and theme. A workflow that uses one of them must pick
+  another. `preset: random` may draw a new look for a few people.
+- Only the picture at the top of the README moves; a dozen at once kept computers busy.
+- The action no longer fails in a repository whose `package.json` names npm without a lock file.
+- The studio says so when a browser protects drawings from being read, instead of saving a
+  scrambled GIF.
+
 ## 1.2.0 — 2026-12-30
 
 - **Share** in the studio also downloads your constellation as a looping GIF, for places that

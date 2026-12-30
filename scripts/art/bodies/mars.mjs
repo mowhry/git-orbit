@@ -1,7 +1,7 @@
 import { sphere, noise } from '../sphere.mjs';
 
 export const label = 'Mars';
-export const width = 72, height = 72, frameCount = 96, duration = 96;
+export const width = 72, height = 72, frameCount = 192, duration = 24;
 
 // Dark side to lit side.
 const DUST = ['#4a1f2b', '#8a3a2c', '#c25f35', '#e58d4f'];

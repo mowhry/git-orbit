@@ -1,7 +1,7 @@
 import { sphere, noise } from '../sphere.mjs';
 
 export const label = 'lava world';
-export const width = 72, height = 72, frameCount = 96, duration = 96;
+export const width = 72, height = 72, frameCount = 192, duration = 24;
 
 const CRUST = ['#19131f', '#261d2a', '#3a2d37', '#55444b'];
 const HOT = '#ffad33', LAVA = '#e4521f';

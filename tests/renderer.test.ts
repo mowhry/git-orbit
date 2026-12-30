@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateOrbitState, renderScene, renderError } from '../src/index.js';
-import { createSatellites, position, ORBITS, TAU } from '../src/renderer/orbit.js';
+import { createSatellites, position, ORBITS, TAU, TICKS, WAYPOINTS } from '../src/renderer/orbit.js';
 import { readFile } from 'node:fs/promises';
 
 const activity = { commits: 800, pullRequests: 50, reviews: 120, starsReceived: 75, accountAgeDays: 1800, currentStreak: 12 };
@@ -76,5 +76,19 @@ test('reviewed example SVGs remain byte-identical to the renderer', async () => 
     const metrics = JSON.parse(await readFile(`fixtures/${name}.json`, 'utf8'));
     const expected = await readFile(`examples/constellations/${name}-static.svg`, 'utf8');
     assert.equal(renderScene('mowhry', calculateOrbitState(metrics), { animation: false }), expected);
+  }
+});
+
+test('everything moves on one clock, so that browsers redraw the image as rarely as possible', () => {
+  for (const activityLevel of [0, 1, 2, 3]) for (const body of ['earth', 'saturn', 'sun', 'pulsar']) {
+    const svg = renderScene('mowhry', { satelliteCount: 21, orbitCount: 4, orbitCapacity: 6, satelliteTier: 4, starDensity: 5, activityLevel, communicationLevel: 3, score: 0 },
+      { body, sky: 'meteors', satellites: 'mixed' });
+    const rules = [...svg.matchAll(/animation:([\w-]+) ([\d.]+)s (steps\((\d+),end\)|\S+)/g)];
+    assert.ok(rules.length > 25);
+    for (const [rule, name, duration, timing, steps] of rules) {
+      assert.match(timing!, /^(steps\(\d+,end\)|step-end)$/, rule);
+      assert.ok(Number.isInteger(Number(duration) * TICKS), rule);
+      if (name!.startsWith('orbit-')) assert.equal(Number(duration) * TICKS / WAYPOINTS, Number(steps), rule);
+    }
   }
 });

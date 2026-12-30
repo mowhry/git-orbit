@@ -135,8 +135,3 @@ test('craft with a front always face the way they travel', () => {
   assert.doesNotMatch(renderScene('mowhry', state), /face-/);
 });
 
-test('stars stop at the synthwave horizon', () => {
-  const field = still({ theme: 'synthwave' }).split('data-layer')[0]!;
-  const rows = [...field.matchAll(/<g opacity="[\d.]+"><(?:rect|use)[^>]* y="(\d+)"/g)].map(match => Number(match[1]));
-  assert.ok(rows.length > 10 && Math.max(...rows) < 170);
-});
