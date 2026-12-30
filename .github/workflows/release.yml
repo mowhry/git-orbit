@@ -1,8 +1,11 @@
-# Publishes the version written in package.json: the release, the v1 tag that profiles use, and
-# the studio, together, so that the studio never offers an option that v1 does not have yet.
+# When a merge brings a new version in package.json, publishes it: the release, the v1 tag that
+# profiles use, and the studio, together, so that the studio never offers an option that v1 does
+# not have yet. Other merges publish nothing. "Run workflow" finishes a release that failed.
 # Requires Settings > Pages > Source: GitHub Actions.
 name: Release
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,35 +19,55 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      wanted: ${{ steps.version.outputs.wanted }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - run: npm ci --ignore-scripts
-      - run: npm test
-      - run: npm run site
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-      - name: Publish the version and move the major tag
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Look for a version to publish
+        id: version
+        shell: bash # Stops if the list of tags cannot be read.
         run: |
           version=$(node -p "require('./package.json').version")
           published=$(git ls-remote origin "refs/tags/v$version" | cut -f1)
-          if [ "$published" = "$GITHUB_SHA" ] && gh release view "v$version" > /dev/null 2>&1; then
-            echo "$version is already published from this commit: only the studio is published again."
-            exit 0
-          elif [ -n "$published" ] && [ "$published" != "$GITHUB_SHA" ]; then
+          if [ -z "$published" ] || [ "$published" = "$GITHUB_SHA" ]; then
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            echo "wanted=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::notice::$version is already published, so there is nothing to do."
+          else
             echo "::error::$version is already published from another commit. Set the next version in package.json."
             exit 1
           fi
-          node scripts/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"
-          git push --force origin "$GITHUB_SHA:refs/tags/v${version%%.*}"
-          gh release create "v$version" --target "$GITHUB_SHA" --title "Git Orbit $version" --notes-file "$RUNNER_TEMP/notes.md"
+      - uses: actions/setup-node@v7
+        if: steps.version.outputs.wanted
+        with:
+          node-version: '22'
+      - name: Test and build the studio
+        if: steps.version.outputs.wanted
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run site
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.version.outputs.wanted
+        with:
+          path: _site
+      - name: Publish the version and move the major tag
+        if: steps.version.outputs.wanted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "$VERSION is already published from this commit: only the studio is published again."
+            exit 0
+          fi
+          node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
+          git push --force origin "$GITHUB_SHA:refs/tags/v${VERSION%%.*}"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Git Orbit $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
   studio:
     needs: release
+    if: needs.release.outputs.wanted
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
