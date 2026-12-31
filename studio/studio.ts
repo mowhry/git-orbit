@@ -3,7 +3,7 @@ import { calculateOrbitState } from '../src/progression/orbit-state.js';
 import { BODIES, MOTHERSHIP, SATELLITES } from '../src/renderer/assets.generated.js';
 import { livery, recolor } from '../src/renderer/liveries.js';
 import { renderScene } from '../src/renderer/scene.js';
-import { STYLE_CHOICES } from '../src/style.js';
+import { craftStyle, STYLE_CHOICES } from '../src/style.js';
 import type { GitHubActivity, OrbitState } from '../src/types.js';
 import { readActivity, type Reading } from './activity.js';
 import { record } from './gif.js';
@@ -233,7 +233,7 @@ function drawSource(state: OrbitState): void {
   mine.closest('label')!.hidden = !found;
   mine.nextElementSibling!.textContent = owner() ? 'Yours' : name ?? '';
   check('stage', stage);
-  const atLeast = found?.source === 'minimum' ? 'at least ' : '';
+  const atLeast = found?.unknown.some(figure => figure !== 'starsReceived') ? 'at least ' : '';
   const satellites = earned(state);
   const message = username && !owner() ? 'That is not a valid GitHub username.'
     : !name ? 'Sample activity. Enter your username to see yours.'
@@ -278,14 +278,15 @@ const activity = (): GitHubActivity => stage !== 'mine' ? STAGES[stage] : typeof
 /** Under the picture: what each part of it stands for. */
 function drawLegend(state: OrbitState): void {
   const style = current(selection), drawing = (box: string, markup: string): string => `<symbol id="legend" viewBox="${box}">${markup}</symbol>`;
-  const moon = Math.max(0, state.moonCount - 1);
+  // The first craft of the fleet: with a mixed one, a craft that is really in the picture.
+  const { type, color } = craftStyle(seed(), 0, style), moon = Math.max(0, state.moonCount - 1);
   const pictures = {
-    satellites: craft(style.satellites === 'mixed' ? 'cubesat' : style.satellites, style.colors === 'mixed' ? 'classic' : style.colors, state.satelliteTier),
+    satellites: craft(type, color, state.satelliteTier),
     moons: drawing(['-7 -7 14 14', '-10 -10 20 20', '-13 -13 26 26'][moon]!, BODIES[style.body as keyof typeof BODIES].moons[moon]!),
     mothership: drawing(state.mothershipLevel < 3 ? '-18 -10 36 20' : state.mothershipLevel < 7 ? '-36 -20 72 40' : '-40 -22 80 44', MOTHERSHIP[Math.max(0, state.mothershipLevel - 1)]!.side),
     stars: drawing('0 0 34 24', '<path fill="currentColor" d="M16 8h1v7h-1zM13 11h7v1h-7zM5 5h1v1h-1zM27 4h1v1h-1zM28 17h1v1h-1zM8 19h1v1h-1z"/>'),
   };
-  $('legend').replaceChildren(...legend(activity(), state).map(({ kind, earned, title, detail }) =>
+  $('legend').replaceChildren(...legend(activity(), state, stage === 'mine' && typeof reading === 'object' ? reading.unknown : []).map(({ kind, earned, title, detail }) =>
     element('li', { className: earned ? '' : 'later' }, sprite(pictures[kind], 'picture'), element('strong', {}, title), element('span', { className: 'note' }, detail))));
 }
 

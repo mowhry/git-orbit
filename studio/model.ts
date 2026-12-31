@@ -1,6 +1,7 @@
 import { DEFAULT_CONFIG } from '../src/progression/orbit-state.js';
 import { PRESETS, resolveStyle, STYLE_CHOICES, type Style } from '../src/style.js';
 import type { GitHubActivity, OrbitState } from '../src/types.js';
+import type { Unknown } from './activity.js';
 
 /** Everything the page knows, free of any DOM so that it can be tested in Node. */
 export type Option = keyof Style;
@@ -24,23 +25,28 @@ export const STAGES = {
 export type Stage = keyof typeof STAGES;
 
 export interface LegendItem { kind: 'satellites' | 'moons' | 'mothership' | 'stars'; earned: boolean; title: string; detail: string }
-/** What each part of the picture stands for, with the figures of one account and what comes next. */
-export function legend(activity: GitHubActivity, state: OrbitState): LegendItem[] {
+/** What each part of the picture stands for, with the figures of one account and what comes next.
+ * Figures that could not be read are said to be missing, and points without them are a minimum. */
+export function legend(activity: GitHubActivity, state: OrbitState, unknown: readonly Unknown[] = []): LegendItem[] {
   const count = (value: number, unit: string): string => `${value.toLocaleString('en-US')} ${unit}${value === 1 ? '' : 's'}`;
   const detail = (value: number, unit: string, thresholds: readonly number[], next: string, complete: string): string => {
     const goal = thresholds.find(threshold => threshold > value);
     return `${count(value, unit)}, ${goal ? `${next} at ${goal.toLocaleString('en-US')}` : complete}`;
   };
   const { satelliteCount, moonCount, mothershipLevel, score } = state;
+  const partial = unknown.includes('pullRequests') || unknown.includes('reviews'), least = `at least ${count(score, 'point')}`;
   return [
-    { kind: 'satellites', earned: true, title: count(satelliteCount, 'satellite'),
-      detail: detail(score, 'point', DEFAULT_CONFIG.satelliteThresholds, 'next', 'all here') },
-    { kind: 'moons', earned: moonCount > 0, title: moonCount ? count(moonCount, 'moon') : 'No moon yet',
-      detail: detail(activity.pullRequests, 'pull request', DEFAULT_CONFIG.moonThresholds, moonCount ? 'next' : 'first', 'all here') },
-    { kind: 'mothership', earned: mothershipLevel > 0, title: mothershipLevel ? `Mothership, level ${mothershipLevel} of 8` : 'No mothership yet',
-      detail: detail(score, 'point', DEFAULT_CONFIG.mothershipThresholds, mothershipLevel ? 'next part' : 'first part', 'complete') },
+    { kind: 'satellites', earned: true, title: `${partial ? 'At least ' : ''}${count(satelliteCount, 'satellite')}`,
+      detail: partial ? least : detail(score, 'point', DEFAULT_CONFIG.satelliteThresholds, 'next', 'all here') },
+    unknown.includes('pullRequests') ? { kind: 'moons', earned: false, title: 'Moons', detail: 'pull requests: no answer from GitHub' }
+      : { kind: 'moons', earned: moonCount > 0, title: moonCount ? count(moonCount, 'moon') : 'No moon yet',
+        detail: detail(activity.pullRequests, 'pull request', DEFAULT_CONFIG.moonThresholds, moonCount ? 'next' : 'first', 'all here') },
+    { kind: 'mothership', earned: mothershipLevel > 0,
+      title: mothershipLevel ? `Mothership, ${partial ? 'at least ' : ''}level ${mothershipLevel} of 8` : partial ? `Mothership, from ${DEFAULT_CONFIG.mothershipThresholds[1]!.toLocaleString('en-US')} points` : 'No mothership yet',
+      detail: partial ? least : detail(score, 'point', DEFAULT_CONFIG.mothershipThresholds, mothershipLevel ? 'next part' : 'first part', 'complete') },
     { kind: 'stars', earned: state.starDensity > 0, title: 'Starry sky',
-      detail: detail(activity.starsReceived, 'GitHub star', DEFAULT_CONFIG.starThresholds, 'fuller', 'as full as it gets') },
+      detail: unknown.includes('starsReceived') ? 'stars received: no answer from GitHub'
+        : detail(activity.starsReceived, 'GitHub star', DEFAULT_CONFIG.starThresholds, 'fuller', 'as full as it gets') },
   ];
 }
 

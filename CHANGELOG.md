@@ -5,8 +5,10 @@
 - **New: a legend in the studio.** Under the preview, it says what satellites, moons, the mothership
   and the stars stand for, with your own figures and what comes next. The README has a short one too.
 - A clear button to the repository at the top of the studio.
-- "Constellation" is gone from the studio, the README and the guide, because people looked for
-  stars. Images and workflows already on a profile do not change.
+- The studio, the README and the guide no longer say "constellation", because people looked for
+  stars. The workflow keeps its name, and images already on a profile do not change.
+- The studio says when GitHub did not give a figure, instead of counting stars as zero.
+- The Install button always shows, on large screens too.
 
 ## 1.4.1 — 2026-12-30
 
