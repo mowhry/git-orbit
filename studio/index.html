@@ -26,9 +26,12 @@
 <header>
   <h1><svg viewBox="0 0 47 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h4v1h-4zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM3 3h2v1h-2zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3zM6 0h3v1h-3zM7 1h1v1h-1zM7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h3v1h-3zM10 0h5v1h-5zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM21 0h3v1h-3zM20 1h1v1h-1zM24 1h1v1h-1zM20 2h1v1h-1zM24 2h1v1h-1zM20 3h1v1h-1zM24 3h1v1h-1zM20 4h1v1h-1zM24 4h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM21 6h3v1h-3zM26 0h4v1h-4zM26 1h1v1h-1zM30 1h1v1h-1zM26 2h1v1h-1zM30 2h1v1h-1zM26 3h4v1h-4zM26 4h1v1h-1zM28 4h1v1h-1zM26 5h1v1h-1zM29 5h1v1h-1zM26 6h1v1h-1zM30 6h1v1h-1zM32 0h4v1h-4zM32 1h1v1h-1zM36 1h1v1h-1zM32 2h1v1h-1zM36 2h1v1h-1zM32 3h4v1h-4zM32 4h1v1h-1zM36 4h1v1h-1zM32 5h1v1h-1zM36 5h1v1h-1zM32 6h4v1h-4zM38 0h3v1h-3zM39 1h1v1h-1zM39 2h1v1h-1zM39 3h1v1h-1zM39 4h1v1h-1zM39 5h1v1h-1zM38 6h3v1h-3zM42 0h5v1h-5zM44 1h1v1h-1zM44 2h1v1h-1zM44 3h1v1h-1zM44 4h1v1h-1zM44 5h1v1h-1zM44 6h1v1h-1z"/></svg><span class="hidden">Git Orbit Studio</span></h1>
   <p>Pick your world. Your GitHub activity orbits it.</p>
-  <a href="https://github.com/mowhry/git-orbit">How it works</a>
+  <nav aria-label="Project">
+    <a href="https://github.com/mowhry/git-orbit/blob/master/docs/GUIDE.md">Guide</a>
+    <a class="star" href="https://github.com/mowhry/git-orbit"><svg viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM4 1h3v2h-3zM0 4h11v1h-11zM3 3h5v1h-5zM1 5h9v1h-9zM2 6h7v2h-7zM1 8h4v1h-4zM6 8h4v1h-4zM1 9h2v1h-2zM8 9h2v1h-2z"/></svg>Star on GitHub</a>
+  </nav>
 </header>
-<noscript><p class="notice">The studio draws your constellation in the browser and needs JavaScript. You can also follow the <a href="https://github.com/mowhry/git-orbit/blob/master/docs/GUIDE.md">guide</a>.</p></noscript>
+<noscript><p class="notice">The studio draws your activity in the browser and needs JavaScript. You can also follow the <a href="https://github.com/mowhry/git-orbit/blob/master/docs/GUIDE.md">guide</a>.</p></noscript>
 <main>
   <section class="stage" aria-label="Preview">
     <div class="who">
@@ -45,19 +48,25 @@
       <button type="button" id="share">Share</button>
       <button type="button" id="jump" class="primary">Install</button>
     </div>
-    <p class="note">Changing your look never resets your progress. Private work counts if <a href="https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements">your profile shows it</a>. The preview reads public figures from GitHub and from the <a href="https://github.com/grubersjoe/github-contributions-api">GitHub Contributions API</a>, a separate service that receives the username.</p>
+    <section aria-labelledby="legend-title">
+      <h2 id="legend-title" class="hidden">What you see</h2>
+      <ul id="legend" class="legend"></ul>
+      <p class="note">A satellite is not a repository: you earn it with points, 1 for a commit, 3 for a review, 5 for a pull request. Private work counts if <a href="https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements">your profile shows it</a>. <a href="https://github.com/mowhry/git-orbit/blob/master/docs/GUIDE.md#how-it-grows">All the rules</a></p>
+    </section>
+    <p class="note">Figures come from GitHub and the <a href="https://github.com/grubersjoe/github-contributions-api">GitHub Contributions API</a>, a separate service that receives the username.</p>
     <section id="install" class="install" aria-labelledby="install-title">
       <h2 id="install-title">Put it on your profile</h2>
       <p id="status" class="note" role="status"></p>
       <ol id="steps"></ol>
       <p class="links"><button type="button" class="quiet" data-copy="workflow">Copy workflow</button></p>
+      <p class="note">Do you like it? <a href="https://github.com/mowhry/git-orbit">Star Git Orbit on GitHub</a>, so that more people find it.</p>
     </section>
   </section>
   <form id="options" aria-label="Style"></form>
 </main>
 <dialog id="sharing" aria-labelledby="sharing-title">
   <form method="dialog">
-    <h2 id="sharing-title">Share this constellation</h2>
+    <h2 id="sharing-title">Share this scene</h2>
     <p class="note">The link opens it here and invites people to make their own. The GIF loops, and works where SVG does not: chats, LinkedIn, Reddit.</p>
     <p class="actions"><button type="button" class="primary" data-copy="link">Copy link</button> <button type="button" id="gif">Download GIF</button></p>
     <button class="quiet">Close</button>

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { PRESETS, resolveStyle, STYLE_CHOICES } from '../src/index.js';
 import { estimate, readActivity } from '../studio/activity.js';
 import { calculateOrbitState } from '../src/index.js';
-import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, type Selection } from '../studio/model.js';
+import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, legend, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, type Selection } from '../studio/model.js';
 
 const template = await readFile('examples/profile-workflow.yml', 'utf8');
 /** The `with:` inputs of the Orbit step, as the action would receive them. */
@@ -126,17 +126,46 @@ test('real activity: the profile first, then an estimate, and honest failures', 
     return typeof answers[key] === 'number' ? new Response('', { status: answers[key] }) : Response.json(answers[key]);
   };
   const activity = { commits: 9, pullRequests: 1, reviews: 0, privateContributions: 330, starsReceived: 0, accountAgeDays: 5, currentStreak: 0 };
-  assert.deepEqual(await readActivity('octocat', web({ '.orbit-state/octocat.json': { version: 1, activity } }), '2026-12-30'), { activity, source: 'profile' });
+  assert.deepEqual(await readActivity('octocat', web({ '.orbit-state/octocat.json': { version: 1, activity } }), '2026-12-30'), { activity, source: 'profile', unknown: [] });
   assert.equal(asked.length, 1, 'nothing else is asked when the profile has the figures');
 
   const found = await readActivity('octocat', web({ jogruber: calendar, 'q=author': { total_count: 7 }, 'q=reviewed-by': 403, '/repos': [{ stargazers_count: 16 }] }), '2026-12-30');
   assert.ok(typeof found === 'object' && found.source === 'minimum', 'a refused search is not a zero');
+  assert.deepEqual(found.unknown, ['reviews']);
   assert.deepEqual([found.activity.commits, found.activity.pullRequests, found.activity.reviews, found.activity.starsReceived], [491, 7, 0, 16]);
   const whole = await readActivity('octocat', web({ jogruber: calendar, 'search/issues': { total_count: 0 } }), '2026-12-30');
-  assert.ok(typeof whole === 'object' && whole.source === 'estimate');
+  assert.ok(typeof whole === 'object' && whole.source === 'minimum' && whole.unknown.join() === 'starsReceived', 'refused repositories are not zero stars');
+  const all = await readActivity('octocat', web({ jogruber: calendar, 'search/issues': { total_count: 0 }, '/repos': [] }), '2026-12-30');
+  assert.ok(typeof all === 'object' && all.source === 'estimate' && !all.unknown.length);
   assert.equal(await readActivity('nobody', web({}), '2026-12-30'), 'missing');
   assert.equal(await readActivity('octocat', web({ jogruber: 503 }), '2026-12-30'), 'unavailable');
   assert.equal(await readActivity('octocat', async () => { throw new Error('offline'); }, '2026-12-30'), 'unavailable');
+});
+
+test('the legend announces exactly what the engine will draw next', () => {
+  const zero = STAGES.new, of = (activity: typeof zero) => legend(activity, calculateOrbitState(activity));
+  assert.deepEqual(of(zero).map(({ title, detail }) => `${title}: ${detail}`), ['1 satellite: 0 points, next at 50', 'No moon yet: 0 pull requests, first at 1',
+    'No mothership yet: 0 points, first part at 2,500', 'Starry sky: 0 GitHub stars, fuller at 10']);
+  // Follow every "at N" to the end: the picture changes there, and not one step before.
+  for (const [index, field, drawn] of [[0, 'commits', 'satelliteCount'], [1, 'pullRequests', 'moonCount'], [2, 'commits', 'mothershipLevel'], [3, 'starsReceived', 'starDensity']] as const) {
+    let value = 0, steps = 0;
+    for (let next; (next = of({ ...zero, [field]: value })[index]!.detail.match(/ at ([\d,]+)$/)); steps++) {
+      const goal = Number(next[1]!.replaceAll(',', '')), at = (amount: number) => calculateOrbitState({ ...zero, [field]: amount })[drawn];
+      assert.equal(at(goal - 1), at(value));
+      assert.equal(at(goal), at(value) + 1);
+      value = goal;
+    }
+    assert.equal(steps, [7, 3, 8, 5][index]);
+  }
+  assert.deepEqual(of({ ...zero, commits: 1e6, pullRequests: 1e4, starsReceived: 1e4 }).map(item => item.earned), [true, true, true, true]);
+});
+
+test('the legend never presents a missing figure as a zero', () => {
+  const activity = { ...STAGES.new, commits: 6000 }, state = calculateOrbitState(activity);
+  const [satellites, moons, ship, sky] = legend(activity, state, ['pullRequests', 'reviews', 'starsReceived']);
+  assert.deepEqual([satellites!.title, satellites!.detail, ship!.title], ['At least 8 satellites', 'at least 6,000 points', 'Mothership, at least level 2 of 8']);
+  for (const item of [moons!, sky!]) assert.doesNotMatch(`${item.title} ${item.detail}`, /\d|No moon/);
+  assert.match(legend(STAGES.new, calculateOrbitState(STAGES.new), ['reviews'])[2]!.title, /^Mothership, from 2,500 points$/);
 });
 
 test('the version to release has notes', async () => {

@@ -40,11 +40,19 @@ Twelve worlds, eight kinds of spacecraft, and any colour you like:
 
 | First day | Years later |
 | :---: | :---: |
-| ![First satellite](examples/constellations/new-static.svg) | ![Mature constellation](examples/constellations/veteran-static.svg) |
+| ![One satellite](examples/constellations/new-static.svg) | ![Eight satellites, three moons and a mothership](examples/constellations/veteran-static.svg) |
 
-Your activity adds satellites and upgrades them, then builds a mothership, section by section.
-Pull requests also bring moons, in the colours of your world. Quiet periods never take anything
-away. [How points work](docs/GUIDE.md#how-it-grows)
+| What you see | What it stands for |
+| --- | --- |
+| Satellites, up to 8 | Points: 1 for a commit, 3 for a review, 5 for a pull request |
+| Mothership | The same points, from 2,500: it grows section by section |
+| Moons, up to 3 | Your 1st, 100th and 1,500th pull requests |
+| Stars in the sky | The stars your repositories receive |
+
+A satellite is not a repository, and quiet periods never take anything away.
+[All the rules](docs/GUIDE.md#how-it-grows)
+
+If you like Git Orbit, a star on this repository helps other people find it.
 
 ## Help
 

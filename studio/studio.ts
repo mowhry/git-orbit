@@ -1,13 +1,13 @@
 import { validateUsername } from '../src/github/activity.js';
 import { calculateOrbitState } from '../src/progression/orbit-state.js';
-import { BODIES, SATELLITES } from '../src/renderer/assets.generated.js';
+import { BODIES, MOTHERSHIP, SATELLITES } from '../src/renderer/assets.generated.js';
 import { livery, recolor } from '../src/renderer/liveries.js';
 import { renderScene } from '../src/renderer/scene.js';
-import { STYLE_CHOICES } from '../src/style.js';
+import { craftStyle, STYLE_CHOICES } from '../src/style.js';
 import type { GitHubActivity, OrbitState } from '../src/types.js';
 import { readActivity, type Reading } from './activity.js';
 import { record } from './gif.js';
-import { actionsUrl, choose, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, newRepositoryUrl, OPTIONS,
+import { actionsUrl, choose, current, editFileUrl, editReadmeUrl, fromHash, legend, newFileUrl, newReadmeUrl, newRepositoryUrl, OPTIONS,
   PRESET_NAMES, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, WORKFLOW_PATH, type Option, type Preset, type Selection, type Stage } from './model.js';
 
 /** What GitHub says about the profile repository. "unknown" also covers rate limits and outages. */
@@ -50,7 +50,7 @@ let custom = '#ff8800';
 const valid = (name: string): string | undefined => { try { return validateUsername(name); } catch { return undefined; } };
 /** Whose install steps to show: the typed name, as soon as it is valid. */
 const owner = (): string | undefined => valid(username);
-/** Whose constellation to show: the same, or the account of a shared link. */
+/** Whose activity to show: the same, or the account of a shared link. */
 const shown = (): string | undefined => owner() ?? (username ? undefined : valid(guest));
 const seed = (): string => shown() ?? 'octocat';
 
@@ -77,8 +77,8 @@ const sprite = (markup: string, className: string): HTMLElement => {
   holder.innerHTML = markup.replace(/^<symbol id="[^"]+"/, '<svg aria-hidden="true" shape-rendering="crispEdges"').replace(/<\/symbol>$/, '</svg>');
   return holder;
 };
-const craft = (type: string, color: string): string =>
-  recolor(SATELLITES[type as keyof typeof SATELLITES].tiers[2]!, livery(color));
+const craft = (type: string, color: string, tier = 3): string =>
+  recolor(SATELLITES[type as keyof typeof SATELLITES].tiers[tier - 1]!, livery(color));
 
 function fleet(items: [type: string, color: string][]): HTMLElement {
   return element('span', { className: 'art fleet' }, ...items.map(([type, color]) => sprite(craft(type, color), 'craft')));
@@ -108,7 +108,7 @@ function group(name: string, title: string, hint: string, choices: HTMLElement[]
 
 function build(): void {
   const form = $('options');
-  form.append(group('preset', 'Start from a look', 'Then change anything you like. Click it again to undo your changes.',
+  form.append(group('preset', 'Start from a look', 'Then change anything you like: your progress stays. Click it again to undo your changes.',
     PRESET_NAMES.map(name => choice('preset', name, label(name), element('span', { className: 'art scene' })))));
   for (const option of OPTIONS) {
     const values = STYLE_CHOICES[option].filter(value => value !== 'random');
@@ -210,7 +210,7 @@ function drawInstall(): void {
         status.textContent = 'Workflow added. One step left.';
         steps.append(readme);
       } else if (profile.installed) {
-        status.textContent = 'You already have a constellation. To give it the look on screen:';
+        status.textContent = 'You already use Git Orbit. To give it the look on screen:';
         steps.append(step('Copy your new workflow', 'It contains the look on screen.', copy('Copy workflow', 'workflow')),
           step('Replace the file', 'Select everything in the editor, paste, and commit. The image is redrawn right away.',
             link('Open the file on GitHub', editFileUrl(name, branch))),
@@ -233,17 +233,17 @@ function drawSource(state: OrbitState): void {
   mine.closest('label')!.hidden = !found;
   mine.nextElementSibling!.textContent = owner() ? 'Yours' : name ?? '';
   check('stage', stage);
-  const atLeast = found?.source === 'minimum' ? 'at least ' : '';
+  const atLeast = found?.unknown.some(figure => figure !== 'starsReceived') ? 'at least ' : '';
   const satellites = earned(state);
   const message = username && !owner() ? 'That is not a valid GitHub username.'
     : !name ? 'Sample activity. Enter your username to see yours.'
     : !reading ? 'Reading the public activity of this account…'
       : reading === 'missing' ? `GitHub has no personal account named ${name}.`
         : !found ? `The activity of ${name} could not be read right now, so this is a sample. ${owner() ? 'The image on your profile uses exact figures.' : 'Enter your username to see yours.'}`
-          : stage !== 'mine' ? 'Sample activity, to see how a constellation grows.'
-            : !owner() ? `This is the constellation of ${name}: ${atLeast}${satellites}. Enter your username to see yours.`
-              : found.source === 'profile' ? `Your constellation, with the activity saved on your profile: ${satellites}.`
-                : `Your constellation, estimated from public activity: ${atLeast}${satellites}. The image on your profile uses exact figures.`;
+          : stage !== 'mine' ? 'Sample activity, to see how it grows.'
+            : !owner() ? `This is the activity of ${name}: ${atLeast}${satellites}. Enter your username to see yours.`
+              : found.source === 'profile' ? `Your activity, as saved on your profile: ${satellites}.`
+                : `Your activity, estimated from public figures: ${atLeast}${satellites}. The image on your profile uses exact figures.`;
   // Screen readers announce this line each time it is written.
   if ($('source').textContent !== message) $('source').textContent = message;
 }
@@ -251,7 +251,7 @@ function drawSource(state: OrbitState): void {
 let activityRequest: AbortController | undefined;
 let pause: ReturnType<typeof setTimeout> | undefined;
 const known = new Map<string, Reading>();
-/** Show the real constellation as soon as a name is known. */
+/** Show the real activity as soon as a name is known. */
 function readShown(delay: number, retry = false): void {
   activityRequest?.abort();
   clearTimeout(pause);
@@ -268,18 +268,34 @@ function readShown(delay: number, retry = false): void {
     if (activityRequest !== request) return;
     if (result !== 'unavailable' && !(typeof result === 'object' && result.source === 'minimum')) known.set(name, result);
     finish(result);
-    drawConstellation();
+    drawScene();
   }, delay);
 }
 
 /** What the large picture shows. */
 const activity = (): GitHubActivity => stage !== 'mine' ? STAGES[stage] : typeof reading === 'object' ? reading.activity : STAGES.active;
 
+/** Under the picture: what each part of it stands for. */
+function drawLegend(state: OrbitState): void {
+  const style = current(selection), drawing = (box: string, markup: string): string => `<symbol id="legend" viewBox="${box}">${markup}</symbol>`;
+  // The first craft of the fleet: with a mixed one, a craft that is really in the picture.
+  const { type, color } = craftStyle(seed(), 0, style), moon = Math.max(0, state.moonCount - 1);
+  const pictures = {
+    satellites: craft(type, color, state.satelliteTier),
+    moons: drawing(['-7 -7 14 14', '-10 -10 20 20', '-13 -13 26 26'][moon]!, BODIES[style.body as keyof typeof BODIES].moons[moon]!),
+    mothership: drawing(state.mothershipLevel < 3 ? '-18 -10 36 20' : state.mothershipLevel < 7 ? '-36 -20 72 40' : '-40 -22 80 44', MOTHERSHIP[Math.max(0, state.mothershipLevel - 1)]!.side),
+    stars: drawing('0 0 34 24', '<path fill="currentColor" d="M16 8h1v7h-1zM13 11h7v1h-7zM5 5h1v1h-1zM27 4h1v1h-1zM28 17h1v1h-1zM8 19h1v1h-1z"/>'),
+  };
+  $('legend').replaceChildren(...legend(activity(), state, stage === 'mine' && typeof reading === 'object' ? reading.unknown : []).map(({ kind, earned, title, detail }) =>
+    element('li', { className: earned ? '' : 'later' }, sprite(pictures[kind], 'picture'), element('strong', {}, title), element('span', { className: 'note' }, detail))));
+}
+
 let preview = 0;
 /** The large picture and the line about it. The install steps, and the focus in them, stay in place. */
-function drawConstellation(): void {
+function drawScene(): void {
   const style = current(selection), state = calculateOrbitState(activity());
   drawSource(state);
+  drawLegend(state);
   cancelAnimationFrame(preview);
   preview = requestAnimationFrame(() => void show($('preview'), renderScene(seed(), state, { ...style }),
     `${label(style.body)} with ${earned(state)}, preview`));
@@ -292,7 +308,7 @@ function draw(): void {
   saving = setTimeout(() => history.replaceState(null, '', toHash(username, selection, guest)), 200);
   drawChoices();
   drawInstall();
-  drawConstellation();
+  drawScene();
   drawScenes();
 }
 
@@ -358,7 +374,7 @@ async function copyText(what: string): Promise<void> {
   }
 }
 
-/** Draw the constellation on screen as a GIF, on the page color chosen for the preview. */
+/** Draw the scene on screen as a GIF, on the page color chosen for the preview. */
 async function downloadGif(): Promise<void> {
   const button = $<HTMLButtonElement>('gif'), text = button.textContent, name = seed();
   button.disabled = true;
@@ -430,7 +446,7 @@ document.addEventListener('click', event => {
 });
 // Coming back from GitHub is the moment the repository or the file may have appeared.
 addEventListener('focus', () => {
-  if (reading === 'unavailable') { readShown(0, true); drawConstellation(); }
+  if (reading === 'unavailable') { readShown(0, true); drawScene(); }
   if (profile.state === 'missing' || profile.state === 'unknown' || (profile.state === 'ready' && !(profile.installed && profile.readme))) lookUp(0, true);
 });
 addEventListener('hashchange', () => {
