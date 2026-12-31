@@ -77,13 +77,13 @@ right away: follow it in the **Actions** tab. It usually takes less than a minut
 **C. Show the image.** Once the run is green, edit your profile `README.md` and add:
 
 ```md
-[![My GitHub constellation](output/orbit.svg)](https://mowhry.github.io/git-orbit/)
+[![My GitHub activity in orbit](output/orbit.svg)](https://mowhry.github.io/git-orbit/)
 ```
 
 The image links to the studio, so that visitors can make their own. For the image alone, use
-`![My GitHub constellation](output/orbit.svg)`.
+`![My GitHub activity in orbit](output/orbit.svg)`.
 
-That's it. Your constellation now updates itself every day.
+That's it. Your image now updates itself every day.
 
 ## Change your look
 
@@ -250,11 +250,11 @@ The default is `dots`.
 
 | First day | 8 satellites and a moon |
 | :---: | :---: |
-| ![First satellite](../examples/constellations/new-static.svg) | ![Active constellation](../examples/constellations/active-static.svg) |
+| ![One satellite](../examples/constellations/new-static.svg) | ![Eight satellites and a moon](../examples/constellations/active-static.svg) |
 | **2 moons, and a first ship** | **3 moons and a mothership** |
-| ![Expanding constellation](../examples/constellations/growing-static.svg) | ![Mature constellation](../examples/constellations/veteran-static.svg) |
+| ![Two moons and a small ship](../examples/constellations/growing-static.svg) | ![Three moons and a mothership](../examples/constellations/veteran-static.svg) |
 
-Satellites unlock gradually, and every kind of spacecraft evolves through four levels:
+A satellite is not a repository: you earn satellites with points, and every kind of spacecraft evolves through four levels:
 
 <table>
   <tr>
@@ -302,7 +302,7 @@ at 100 and 1,500. And your activity builds one great ship, a section at a time:
 | Pull requests | 5 points each, plus moons and more advanced satellites |
 | Code reviews | 3 points each, plus brief communication signals |
 | Private contributions | 1 point each, if [your profile shows them](#help) |
-| Stars received | A richer star field, without adding satellites |
+| Stars received | More stars in the sky, at 10, 50, 100, 500 and 1,000. They never add satellites |
 | Current streak | Brighter LEDs, radio signals, and slightly faster movement |
 
 Quiet periods never remove what you have earned.

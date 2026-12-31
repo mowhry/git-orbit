@@ -1,4 +1,6 @@
+import { DEFAULT_CONFIG } from '../src/progression/orbit-state.js';
 import { PRESETS, resolveStyle, STYLE_CHOICES, type Style } from '../src/style.js';
+import type { GitHubActivity, OrbitState } from '../src/types.js';
 
 /** Everything the page knows, free of any DOM so that it can be tested in Node. */
 export type Option = keyof Style;
@@ -10,7 +12,7 @@ export const PRESET_NAMES = Object.keys(PRESETS) as Preset[];
 export const STUDIO_URL = 'https://mowhry.github.io/git-orbit/';
 export const WORKFLOW_PATH = '.github/workflows/orbit.yml';
 /** The image links to the studio, so that visitors can make their own. */
-export const README_LINE = `[![My GitHub constellation](output/orbit.svg)](${STUDIO_URL})`;
+export const README_LINE = `[![My GitHub activity in orbit](output/orbit.svg)](${STUDIO_URL})`;
 
 /** Sample activity for each stage of growth; the same numbers as fixtures/. */
 export const STAGES = {
@@ -20,6 +22,27 @@ export const STAGES = {
   veteran: { commits: 38000, pullRequests: 2000, reviews: 1400, starsReceived: 1800, accountAgeDays: 4200, currentStreak: 35 },
 };
 export type Stage = keyof typeof STAGES;
+
+export interface LegendItem { kind: 'satellites' | 'moons' | 'mothership' | 'stars'; earned: boolean; title: string; detail: string }
+/** What each part of the picture stands for, with the figures of one account and what comes next. */
+export function legend(activity: GitHubActivity, state: OrbitState): LegendItem[] {
+  const count = (value: number, unit: string): string => `${value.toLocaleString('en-US')} ${unit}${value === 1 ? '' : 's'}`;
+  const detail = (value: number, unit: string, thresholds: readonly number[], next: string, complete: string): string => {
+    const goal = thresholds.find(threshold => threshold > value);
+    return `${count(value, unit)}, ${goal ? `${next} at ${goal.toLocaleString('en-US')}` : complete}`;
+  };
+  const { satelliteCount, moonCount, mothershipLevel, score } = state;
+  return [
+    { kind: 'satellites', earned: true, title: count(satelliteCount, 'satellite'),
+      detail: detail(score, 'point', DEFAULT_CONFIG.satelliteThresholds, 'next', 'all here') },
+    { kind: 'moons', earned: moonCount > 0, title: moonCount ? count(moonCount, 'moon') : 'No moon yet',
+      detail: detail(activity.pullRequests, 'pull request', DEFAULT_CONFIG.moonThresholds, moonCount ? 'next' : 'first', 'all here') },
+    { kind: 'mothership', earned: mothershipLevel > 0, title: mothershipLevel ? `Mothership, level ${mothershipLevel} of 8` : 'No mothership yet',
+      detail: detail(score, 'point', DEFAULT_CONFIG.mothershipThresholds, mothershipLevel ? 'next part' : 'first part', 'complete') },
+    { kind: 'stars', earned: state.starDensity > 0, title: 'Starry sky',
+      detail: detail(activity.starsReceived, 'GitHub star', DEFAULT_CONFIG.starThresholds, 'fuller', 'as full as it gets') },
+  ];
+}
 
 /** Concrete values for every option. "mixed" stays as is; "random" never enters a selection. */
 export function current({ preset, overrides }: Selection): Style {
@@ -43,7 +66,7 @@ export function surprise(random: () => number): Selection {
 }
 
 /** A link that reopens the page exactly as it is. With a guest instead of a username, it shows
- * someone's constellation to other people, who are then invited to make their own. */
+ * someone's scene to other people, who are then invited to make their own. */
 export function toHash(username: string, { preset, overrides }: Selection, guest = ''): string {
   const query = new URLSearchParams();
   if (username) query.set('user', username);

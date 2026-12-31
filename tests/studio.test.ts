@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { PRESETS, resolveStyle, STYLE_CHOICES } from '../src/index.js';
 import { estimate, readActivity } from '../studio/activity.js';
 import { calculateOrbitState } from '../src/index.js';
-import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, type Selection } from '../studio/model.js';
+import { choose, contrast, current, editFileUrl, editReadmeUrl, fromHash, legend, newFileUrl, newReadmeUrl, OPTIONS, readable, README_LINE, STAGES, STUDIO_URL, surprise, toHash, workflow, type Selection } from '../studio/model.js';
 
 const template = await readFile('examples/profile-workflow.yml', 'utf8');
 /** The `with:` inputs of the Orbit step, as the action would receive them. */
@@ -137,6 +137,24 @@ test('real activity: the profile first, then an estimate, and honest failures', 
   assert.equal(await readActivity('nobody', web({}), '2026-12-30'), 'missing');
   assert.equal(await readActivity('octocat', web({ jogruber: 503 }), '2026-12-30'), 'unavailable');
   assert.equal(await readActivity('octocat', async () => { throw new Error('offline'); }, '2026-12-30'), 'unavailable');
+});
+
+test('the legend announces exactly what the engine will draw next', () => {
+  const zero = STAGES.new, of = (activity: typeof zero) => legend(activity, calculateOrbitState(activity));
+  assert.deepEqual(of(zero).map(({ title, detail }) => `${title}: ${detail}`), ['1 satellite: 0 points, next at 50', 'No moon yet: 0 pull requests, first at 1',
+    'No mothership yet: 0 points, first part at 2,500', 'Starry sky: 0 GitHub stars, fuller at 10']);
+  // Follow every "at N" to the end: the picture changes there, and not one step before.
+  for (const [index, field, drawn] of [[0, 'commits', 'satelliteCount'], [1, 'pullRequests', 'moonCount'], [2, 'commits', 'mothershipLevel'], [3, 'starsReceived', 'starDensity']] as const) {
+    let value = 0, steps = 0;
+    for (let next; (next = of({ ...zero, [field]: value })[index]!.detail.match(/ at ([\d,]+)$/)); steps++) {
+      const goal = Number(next[1]!.replaceAll(',', '')), at = (amount: number) => calculateOrbitState({ ...zero, [field]: amount })[drawn];
+      assert.equal(at(goal - 1), at(value));
+      assert.equal(at(goal), at(value) + 1);
+      value = goal;
+    }
+    assert.equal(steps, [7, 3, 8, 5][index]);
+  }
+  assert.deepEqual(of({ ...zero, commits: 1e6, pullRequests: 1e4, starsReceived: 1e4 }).map(item => item.earned), [true, true, true, true]);
 });
 
 test('the version to release has notes', async () => {

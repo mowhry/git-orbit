@@ -1,6 +1,6 @@
 # Advanced usage
 
-To put a constellation on your profile, use the [studio](https://mowhry.github.io/git-orbit/) or the
+To put Git Orbit on your profile, use the [studio](https://mowhry.github.io/git-orbit/) or the
 [guide](GUIDE.md). This page covers the action inputs, the command line, and the data.
 
 ## GitHub Action inputs

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 — 2026-12-31
+
+- **New: a legend in the studio.** Under the preview, it says what satellites, moons, the mothership
+  and the stars stand for, with your own figures and what comes next. The README has a short one too.
+- A clear button to the repository at the top of the studio.
+- "Constellation" is gone from the studio, the README and the guide, because people looked for
+  stars. Images and workflows already on a profile do not change.
+
 ## 1.4.1 — 2026-12-30
 
 - The profile workflow no longer fails when you edit your README while it saves the image: it
